@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<!-- saved from url=(0080)file:///home/mini-pc-8/T%C3%A9l%C3%A9chargements/toolpedia-hors-ligne%20(1).html -->
+<html lang="fr"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toolpedia · hors ligne</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #02060c; --accent: #3be3ff; --accent2: #1aa7d6; --amber: #ffb547;
+    --line: rgba(59,227,255,.2); --text: #d6f6ff; --muted: #5f8795;
+    box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text); padding: 1.25rem;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background:
+      radial-gradient(50rem 32rem at 50% 35%, rgba(26,167,214,.16), transparent 65%),
+      repeating-linear-gradient(0deg, rgba(59,227,255,.03) 0 1px, transparent 1px 3px),
+      var(--bg);
+  }
+  .app { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.25rem; }
+  .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-size: .72rem; letter-spacing: .25em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--line); padding-bottom: .8rem; }
+  .bar b { font-weight: 600; text-shadow: 0 0 12px rgba(59,227,255,.6); }
+  .bar span:last-child { color: var(--muted); }
+  .dot { display: inline-block; width: 6px; height: 6px; margin-right: .6rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); animation: pulse 2s ease-in-out infinite; }
+
+  .hud { display: grid; grid-template-columns: 1fr; gap: 1rem; align-items: center; }
+  @media (min-width: 900px) { .hud { grid-template-columns: 1fr minmax(0, 440px) 1fr; } }
+  .readouts { display: flex; flex-direction: column; gap: .7rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+  .readouts div { border-left: 2px solid var(--line); padding-left: .8rem; color: var(--muted); }
+  .readouts b { display: block; margin-top: .15rem; color: var(--accent); font-weight: 500; letter-spacing: .08em; }
+  @media (min-width: 900px) { .readouts.r { text-align: right; } .readouts.r div { border-left: none; border-right: 2px solid var(--line); padding: 0 .8rem 0 0; } }
+  @media (max-width: 899px) { .readouts { flex-direction: row; flex-wrap: wrap; } }
+
+  .core { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1; margin: 0 auto; }
+  .rings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .rings circle { fill: none; transform-origin: 200px 200px; }
+  .r1 { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 6; opacity: .55; animation: spin 40s linear infinite; }
+  .r2 { stroke: var(--accent2); stroke-width: 3; stroke-dasharray: 90 40 20 40; opacity: .6; animation: spin 24s linear infinite reverse; }
+  .r3 { stroke: var(--accent); stroke-width: 1; opacity: .25; }
+  .r4 { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 160 300; opacity: .8; animation: spin 9s linear infinite; filter: drop-shadow(0 0 4px var(--accent)); }
+  .stage { position: absolute; inset: 9.5%; }
+  .stage canvas, .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #orb { transition: opacity .9s ease; }
+  #art { opacity: 0; transition: opacity .6s ease; overflow: visible; }
+  #art.live { opacity: 1; }
+  #art :is(path, circle, ellipse, rect, line) { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; filter: drop-shadow(0 0 2px rgba(59,227,255,.7)); }
+  #art.live :is(path, circle, ellipse, rect, line) { animation: draw 1.4s ease forwards; }
+  #art text { fill: var(--amber); font: 6.5px ui-monospace, Menlo, Consolas, monospace; letter-spacing: .06em; opacity: 0; }
+  #art.live text { animation: fade .8s ease 1.1s forwards; }
+
+  .panel { position: relative; background: rgba(4,20,30,.55); border: 1px solid var(--line); padding: 1.25rem; backdrop-filter: blur(6px); }
+  .panel::before, .panel::after { content: ""; position: absolute; width: 14px; height: 14px; border: 2px solid var(--accent); pointer-events: none; }
+  .panel::before { top: -2px; left: -2px; border-right: none; border-bottom: none; }
+  .panel::after { bottom: -2px; right: -2px; border-left: none; border-top: none; }
+  .search { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--line); background: rgba(0,0,0,.4); padding: .3rem; transition: border-color .2s, box-shadow .2s; }
+  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 18px rgba(59,227,255,.18); }
+  .prompt { color: var(--accent); padding-left: .6rem; }
+  input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: var(--text); font: inherit; font-size: 1rem; padding: .65rem .4rem; }
+  input::placeholder { color: #2f4b57; }
+  button.go { background: transparent; color: var(--accent); border: 1px solid var(--accent); font: inherit; font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; padding: .65rem 1.2rem; cursor: pointer; transition: background .2s, color .2s; }
+  button.go:hover { background: var(--accent); color: #02121a; }
+  button.go:disabled { opacity: .4; cursor: wait; }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+  .chip { font: inherit; font-size: .74rem; color: var(--muted); background: transparent; border: 1px solid var(--line); padding: .3rem .8rem; cursor: pointer; transition: color .2s, border-color .2s; }
+  .chip:hover { color: var(--accent); border-color: var(--accent); }
+
+  .scan { height: 2px; background: var(--line); overflow: hidden; position: relative; }
+  .scan::after { content: ""; position: absolute; inset: 0; width: 30%; background: linear-gradient(90deg, transparent, var(--accent), transparent); animation: scan 1.1s linear infinite; }
+  #status { font-size: .78rem; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); display: flex; flex-direction: column; gap: .7rem; }
+  #error { color: var(--amber); border: 1px solid rgba(255,181,71,.45); background: rgba(255,181,71,.06); padding: .9rem 1rem; font-size: .88rem; line-height: 1.5; }
+  #error::before { content: "\26A0  ALERTE \00B7 "; letter-spacing: .15em; font-weight: 600; }
+
+  #result { animation: rise .5s ease both; }
+  #resTitle { margin: 0 0 1.2rem; font-size: 1.4rem; font-weight: 500; color: var(--accent); text-shadow: 0 0 14px rgba(59,227,255,.4); }
+  .block { padding: 1rem 0 0; margin-top: 1rem; border-top: 1px solid var(--line); }
+  .block:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+  .label { font-size: .68rem; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
+  .block p { margin: 0; line-height: 1.7; font-size: .92rem; }
+  .block p.label { line-height: 1.2; }
+  #resPoss { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .5rem; }
+  #resPoss li { font-size: .8rem; border: 1px solid var(--line); background: rgba(59,227,255,.06); padding: .35rem .8rem; }
+  #resPoss li::before { content: "\25B8 "; color: var(--accent); }
+  .icon { background: transparent; border: 1px solid var(--line); color: var(--accent); font-size: 1.05rem; padding: .55rem .8rem; cursor: pointer; transition: all .2s; }
+  .icon:hover { border-color: var(--accent); }
+  .icon.on { background: var(--accent); color: #02121a; box-shadow: 0 0 18px rgba(59,227,255,.5); animation: pulse 1.2s ease-in-out infinite; }
+  .modes { display: flex; margin-top: .9rem; border: 1px solid var(--line); width: max-content; }
+  .mode { font: inherit; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); background: transparent; border: none; padding: .45rem 1rem; cursor: pointer; }
+  .mode.on { background: rgba(59,227,255,.14); color: var(--accent); }
+  .hint { margin: .7rem 0 0; font-size: .78rem; color: var(--muted); line-height: 1.5; }
+  body.voice #mic { padding: .55rem 1.4rem; border-color: var(--accent); }
+  .rhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1.2rem; }
+  .rhead #resTitle { margin: 0; }
+  .rhead .go { padding: .5rem .9rem; white-space: nowrap; }
+  .core.talking .r4 { animation-duration: 2.5s; }
+  .core.talking .r2 { animation-duration: 10s; }
+  .core.talking .rings { filter: drop-shadow(0 0 10px rgba(59,227,255,.6)); }
+  select { background: rgba(0,0,0,.4); color: var(--text); border: 1px solid var(--line); font: inherit; font-size: .85rem; padding: .6rem; }
+  .field { flex: 1; min-width: 10rem; background: rgba(0,0,0,.4); color: var(--text); border: 1px solid var(--line); font: inherit; font-size: .85rem; padding: .6rem; }
+  .setrow { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .8rem; }
+  #resCmds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+  #resCmds li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .9rem; border: 1px solid var(--line); background: rgba(0,0,0,.35); padding: .55rem .8rem; cursor: pointer; transition: border-color .2s; }
+  #resCmds li:hover { border-color: var(--accent); }
+  #resCmds code { color: var(--accent); font: inherit; font-size: .88rem; word-break: break-all; }
+  #resCmds span { color: var(--muted); font-size: .8rem; }
+  .figure { margin: 0 0 1.2rem; display: flex; flex-direction: column; align-items: flex-start; gap: .5rem; }
+  .figure img { max-width: min(100%, 220px); max-height: 340px; height: auto; border: 1px solid var(--line); box-shadow: 0 0 24px rgba(59,227,255,.12); }
+  .figure figcaption { font-size: .74rem; color: var(--muted); line-height: 1.5; }
+  .rowmodes { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .9rem; }
+  .rowmodes .modes { margin-top: 0; }
+  .aibtn { font: inherit; font-size: .72rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); background: transparent; border: 1px solid var(--line); padding: .45rem .9rem; cursor: pointer; }
+  .aibtn.on { color: var(--accent); border-color: var(--accent); background: rgba(59,227,255,.1); }
+  .hidden { display: none !important; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse { 50% { opacity: .3; } }
+  @keyframes scan { from { left: -30%; } to { left: 100%; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .rings circle, .dot { animation: none; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar"><span><i class="dot"></i><b>Toolpedia</b> // HUD</span><span id="clock">11:39:15</span></div>
+
+    <div class="hud">
+    <div class="readouts">
+      <div>Domaine<b>CIEL · Info / Réseaux / Cyber / Élec</b></div>
+      <div>Moteur<b id="sEngine">Base intégrée</b></div>
+      <div>État<b id="sState">Analyse</b></div>
+    </div>
+
+    <div class="core">
+      <svg class="rings" viewBox="0 0 400 400" aria-hidden="true">
+        <circle class="r1" cx="200" cy="200" r="196"></circle>
+        <circle class="r2" cx="200" cy="200" r="186"></circle>
+        <circle class="r3" cx="200" cy="200" r="172"></circle>
+        <circle class="r4" cx="200" cy="200" r="178"></circle>
+      </svg>
+      <div id="stage" class="stage">
+        <canvas id="orb" width="340" height="340"></canvas>
+        <svg id="art" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-label="Schéma de l’objet"></svg>
+      </div>
+    </div>
+
+    <div class="readouts r">
+      <div>Requêtes<b id="sCount">0</b></div>
+      <div>Session<b id="sUp">00:44</b></div>
+      <div>Liaison<b>Sécurisée</b></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="search">
+      <span class="prompt">&gt;</span>
+      <input type="text" id="query" placeholder="Wireshark, routeur, Raspberry Pi…" autocomplete="off" aria-label="Nom de l’outil">
+      <button id="mic" class="icon" type="button" title="Dicter" aria-label="Dicter">🎤</button>
+      <button id="go" class="go" type="button">Analyser</button>
+    </div>
+    <div class="rowmodes"><div class="modes"><button id="modeText" class="mode on" type="button">Texte</button><button id="modeVoice" class="mode" type="button">Vocal</button></div><button id="aiToggle" class="aibtn" type="button">IA locale : désactivée</button></div>
+    <p id="aiHint" class="hint hidden">Pour les sujets absents de la base, une petite IA tourne sur ton appareil : celle de Chrome si elle est disponible, sinon un modèle téléchargé dans le navigateur (de quelques centaines de Mo à quelques Go, une seule fois). Les réponses sont moins fiables et sans schéma.</p>
+    <p id="hint" class="hint hidden">Mode vocal : appuie sur le micro, pose ta question, puis rappuie pour l’envoyer. La réponse est lue à voix haute.</p>
+    <div class="chips" id="chips"><button class="chip" type="button">python</button><button class="chip" type="button">javascript</button><button class="chip" type="button">ipconfig</button><button class="chip" type="button">ping</button><button class="chip" type="button">linux</button><button class="chip" type="button">sql</button><button class="chip" type="button">git</button><button class="chip" type="button">nmap</button><button class="chip" type="button">wireshark</button><button class="chip" type="button">routeur</button><button class="chip" type="button">switch</button><button class="chip" type="button">raspberry pi</button><button class="chip" type="button" data-more="1">tout voir (75)</button></div>
+  </div>
+
+  <div id="status" class="hidden"><span>Analyse en cours…</span><div class="scan"></div></div>
+  <div id="error" class="hidden"></div>
+
+  <div id="result" class="panel hidden">
+    <div class="rhead"><h2 id="resTitle">-</h2><button id="speak" class="go" type="button">🔊 Lire</button></div>
+    <figure id="imgBlock" class="figure hidden"><img id="resImg" alt=""><figcaption id="resCredit"></figcaption></figure>
+    <div class="block"><p class="label" id="lbFunc">01 / Fonction</p><p id="resFunc">-</p></div>
+    <div class="block"><p class="label" id="lbUsage">02 / Utilisation</p><p id="resUsage">-</p></div>
+    <div class="block" id="possBlock"><p class="label" id="lbPoss">03 / Possibilités</p><ul id="resPoss"></ul></div>
+    <div class="block hidden" id="cmdBlock"><p class="label">04 / Commandes principales</p><ul id="resCmds"></ul></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const input = $('query'), go = $('go'), statusEl = $('status'), errorEl = $('error'), result = $('result');
+const stage = $('stage'), canvas = $('orb'), ctx = canvas.getContext('2d'), art = $('art');
+const NS = 'http://www.w3.org/2000/svg';
+let sample = null;
+
+/* ---------- Sphère de particules ---------- */
+const S = 340, N = 750, R = 112, dpr = Math.min(window.devicePixelRatio || 1, 2);
+canvas.width = S * dpr; canvas.height = S * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+const pts = [];
+for (let i = 0; i < N; i++) {
+  const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963;
+  pts.push({ x: Math.cos(a) * r, y, z: Math.sin(a) * r, tx: S / 2, ty: S / 2, d: Math.random() });
+}
+let mode = 'idle', rot = 0, speed = 1, dim = 1, morphStart = 0, onMorphDone = null, hasTargets = false;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+function frame(ts) {
+  requestAnimationFrame(frame);
+  if (mode === 'idle') return;
+  ctx.clearRect(0, 0, S, S);
+  const m = mode === 'morph' ? clamp((ts - morphStart) / 1700, 0, 1) : 0;
+  if (mode === 'morph') speed = Math.max(.15, 1 - m);
+  if (mode === 'dim') { speed = .25; dim = Math.max(.35, dim - .01); }
+  rot += .013 * speed;
+  const cy = Math.cos(rot), sy = Math.sin(rot), ct = Math.cos(.38), st = Math.sin(.38);
+  for (const p of pts) {
+    const x1 = p.x * cy + p.z * sy, z1 = -p.x * sy + p.z * cy;
+    const y2 = p.y * ct - z1 * st, z2 = p.y * st + z1 * ct;
+    const f = 2.6 / (2.6 - z2);
+    let px = S / 2 + x1 * f * R, py = S / 2 + y2 * f * R;
+    let a = (.2 + .8 * (z2 + 1) / 2) * dim, sz = 1.2 + f * .5;
+    if (mode === 'morph') {
+      const e = ease(clamp(m * 1.6 - p.d * .6, 0, 1));
+      px += (p.tx - px) * e; py += (p.ty - py) * e; a += (1 - a) * e * .8; sz = 1.4;
+    }
+    ctx.fillStyle = `rgba(94,234,212,${a.toFixed(3)})`;
+    ctx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+  }
+  if (mode === 'morph' && m >= 1) { mode = 'settled'; const cb = onMorphDone; onMorphDone = null; cb && cb(); }
+}
+requestAnimationFrame(frame);
+
+/* ---------- Schéma SVG (validé élément par élément) ---------- */
+const num = v => { v = Number(v); return Number.isFinite(v) ? clamp(v, -20, 220) : 0; };
+function mk(tag, attrs) { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); return el; }
+
+function buildShape(shape) {
+  art.replaceChildren();
+  const els = (shape && Array.isArray(shape.elements)) ? shape.elements.slice(0, 24) : [];
+  for (const e of els) {
+    if (!e || typeof e !== 'object') continue;
+    let el = null;
+    if (e.t === 'path' && typeof e.d === 'string' && e.d.length < 1800 && /^[MmLlHhVvCcSsQqTtAaZz0-9eE\s,.\-]+$/.test(e.d)) el = mk('path', { d: e.d });
+    else if (e.t === 'circle') el = mk('circle', { cx: num(e.cx), cy: num(e.cy), r: clamp(num(e.r), 0, 120) });
+    else if (e.t === 'ellipse') el = mk('ellipse', { cx: num(e.cx), cy: num(e.cy), rx: clamp(num(e.rx), 0, 120), ry: clamp(num(e.ry), 0, 120) });
+    else if (e.t === 'rect') el = mk('rect', { x: num(e.x), y: num(e.y), width: clamp(num(e.width), 0, 220), height: clamp(num(e.height), 0, 220), rx: clamp(num(e.rx), 0, 60) });
+    else if (e.t === 'line') el = mk('line', { x1: num(e.x1), y1: num(e.y1), x2: num(e.x2), y2: num(e.y2) });
+    if (el) { el.setAttribute('pathLength', '1'); art.appendChild(el); }
+  }
+  const geo = [...art.children];
+  const labels = (shape && Array.isArray(shape.labels)) ? shape.labels.slice(0, 6) : [];
+  for (const l of labels) {
+    if (!l || typeof l.text !== 'string') continue;
+    const t = mk('text', { x: clamp(num(l.x), 0, 200), y: clamp(num(l.y), 4, 200), 'text-anchor': ['start', 'middle', 'end'].includes(l.anchor) ? l.anchor : 'start' });
+    t.textContent = l.text.slice(0, 22);
+    art.appendChild(t);
+  }
+  return geo;
+}
+
+function setTargets(geo) {
+  const items = []; let total = 0;
+  for (const el of geo) {
+    try { const len = el.getTotalLength(); if (len > 0) { items.push({ el, len, start: total }); total += len; } } catch (e) {}
+  }
+  if (!total) return false;
+  pts.forEach((p, i) => {
+    const d = ((i * .6180339887) % 1) * total;
+    const it = items.find(x => d <= x.start + x.len) || items[items.length - 1];
+    const pt = it.el.getPointAtLength(clamp(d - it.start, 0, it.len));
+    p.tx = pt.x * S / 200; p.ty = pt.y * S / 200;
+  });
+  return true;
+}
+
+/* ---------- Appel à Claude ---------- */
+/* ---------- Base de connaissances intégrée (aucune API) ---------- */
+const dR = (x, y, width, height, rx = 0) => ({ t: 'rect', x, y, width, height, rx }), dC = (cx, cy, r) => ({ t: 'circle', cx, cy, r }),
+  dL = (x1, y1, x2, y2) => ({ t: 'line', x1, y1, x2, y2 }), dP = d => ({ t: 'path', d }), dO = (cx, cy, rx, ry) => ({ t: 'ellipse', cx, cy, rx, ry }),
+  dT = (x, y, text, anchor = 'middle') => ({ x, y, text, anchor }), dS = (elements, labels) => ({ elements, labels });
+const term = (labels, extra = []) => dS([dR(20, 40, 160, 120, 8), dL(20, 62, 180, 62), dC(34, 51, 3), dC(46, 51, 3), dC(58, 51, 3), dP('M36 84 L48 94 L36 104'), dL(56, 104, 92, 104), dL(36, 124, 130, 124), dL(36, 138, 110, 138), ...extra], labels);
+
+const dCs = (a, b, rq = 'Requête', rp = 'Réponse') => dS([dR(15, 70, 55, 45, 4), dR(130, 70, 55, 45, 4), dP('M76 84 H122 M114 78 L122 84 L114 90'), dP('M124 102 H78 M86 96 L78 102 L86 108'), dL(42, 115, 42, 130), dL(32, 130, 52, 130), dL(158, 115, 158, 130), dL(148, 130, 168, 130)], [dT(42, 60, a), dT(158, 60, b), dT(100, 70, rq), dT(100, 122, rp)]);
+const dDots = y => dP(Array.from({ length: 11 }, (_, i) => 'M' + (36 + i * 12) + ' ' + y + 'h.1').join(' '));
+const E = (name, k, title, func, usage, poss, cmds, shape) => ({ name, k, title, func, usage, poss, cmds, shape });
+const dTerm = (a, b) => term([dT(100, 32, a), dT(100, 178, b)]);
+const dFlow = (a, b, c) => dS([dR(10, 85, 50, 30, 4), dR(75, 85, 50, 30, 4), dR(140, 85, 50, 30, 4), dP('M60 100 H75 M70 95 L75 100 L70 105'), dP('M125 100 H140 M135 95 L140 100 L135 105')], [dT(35, 78, a), dT(100, 78, b), dT(165, 78, c)]);
+
+const DB = [
+ { name: 'python', k: ['python', 'py'], title: 'Python (langage de programmation)',
+   func: 'Langage de programmation simple et lisible, utilisé pour créer des scripts, automatiser des tâches, faire du réseau, de la cybersécurité, de l’analyse de données ou de l’IA.',
+   usage: 'On écrit le code dans un fichier .py, puis on l’exécute dans un terminal avec python fichier.py. On peut aussi tester des lignes une par une dans le mode interactif (commande python).',
+   poss: ['Automatiser des tâches', 'Scripts réseau et cyber', 'Sites web et API', 'Analyse de données et IA', 'Programmer un Raspberry Pi'],
+   cmds: [['python --version', 'Afficher la version installée'], ['python script.py', 'Exécuter un fichier'], ['pip install paquet', 'Installer une bibliothèque'], ['print("Bonjour")', 'Afficher du texte'], ['input("Nom ? ")', 'Lire une saisie clavier'], ['if x > 3:', 'Condition'], ['for i in range(5):', 'Boucle de 0 à 4'], ['def ma_fonction():', 'Définir une fonction'], ['import os', 'Importer un module']],
+   shape: term([dT(100, 32, 'Éditeur de code'), dT(100, 178, 'Fichier .py')]) },
+
+ { name: 'javascript', k: ['javascript', 'js', 'node', 'nodejs'], title: 'JavaScript (langage de programmation)',
+   func: 'Langage du web : il rend les pages interactives dans le navigateur, et sert aussi côté serveur avec Node.js.',
+   usage: 'Dans une page web, on l’écrit dans une balise script ou dans un fichier .js. Hors navigateur, on l’exécute avec Node.js : node fichier.js.',
+   poss: ['Pages web interactives', 'Applications web et mobiles', 'Serveurs avec Node.js', 'Jeux dans le navigateur'],
+   cmds: [['node fichier.js', 'Exécuter un script avec Node'], ['console.log("txt")', 'Afficher dans la console'], ['let x = 5;', 'Déclarer une variable'], ['function f() { }', 'Définir une fonction'], ['if (x > 3) { }', 'Condition'], ['for (let i = 0; i < 5; i++) { }', 'Boucle'], ['document.getElementById("id")', 'Sélectionner un élément'], ['npm install paquet', 'Installer un paquet']],
+   shape: term([dT(100, 32, 'Éditeur de code'), dT(100, 178, 'Fichier .js')]) },
+
+ { name: 'ipconfig', k: ['ipconfig', 'ip config', 'config ip', 'adresse ip'], title: 'ipconfig (commande Windows)',
+   func: 'Commande de l’invite de commandes Windows qui affiche et gère la configuration réseau : adresse IP, masque, passerelle, DNS.',
+   usage: 'On ouvre l’invite de commandes (cmd) et on tape ipconfig. Avec /all, on obtient tous les détails, dont l’adresse MAC et le serveur DHCP.',
+   poss: ['Voir son adresse IP', 'Trouver la passerelle', 'Renouveler une adresse DHCP', 'Vider le cache DNS', 'Dépanner une connexion'],
+   cmds: [['ipconfig', 'Adresse IP, masque, passerelle'], ['ipconfig /all', 'Configuration complète (MAC, DNS, DHCP)'], ['ipconfig /release', 'Libérer l’adresse DHCP'], ['ipconfig /renew', 'Redemander une adresse DHCP'], ['ipconfig /flushdns', 'Vider le cache DNS'], ['ipconfig /displaydns', 'Afficher le cache DNS'], ['ping 8.8.8.8', 'Tester la connexion'], ['tracert google.com', 'Suivre le chemin des paquets'], ['nslookup google.com', 'Interroger le DNS'], ['netstat -an', 'Lister connexions et ports']],
+   shape: term([dT(100, 32, 'Invite de commandes'), dT(100, 178, 'cmd.exe')]) },
+
+ { name: 'ping', k: ['ping'], title: 'ping (commande réseau)',
+   func: 'Envoie de petits paquets ICMP vers une machine pour vérifier qu’elle répond et mesurer le temps de réponse.',
+   usage: 'On tape ping suivi d’une adresse IP ou d’un nom de domaine dans un terminal. Si des réponses reviennent, la liaison fonctionne ; sinon, il y a un problème de réseau ou de filtrage.',
+   poss: ['Tester la connexion internet', 'Vérifier si une machine est allumée', 'Mesurer la latence', 'Détecter des pertes de paquets'],
+   cmds: [['ping 8.8.8.8', 'Tester la sortie vers internet'], ['ping google.com', 'Tester la résolution DNS'], ['ping 127.0.0.1', 'Tester sa propre carte réseau'], ['ping -t 8.8.8.8', 'Ping continu (Windows)'], ['ping -n 10 8.8.8.8', 'Envoyer 10 paquets (Windows)'], ['ping -c 4 8.8.8.8', 'Envoyer 4 paquets (Linux)']],
+   shape: dS([dR(20, 70, 50, 40, 4), dR(130, 70, 50, 40, 4), dL(45, 110, 45, 126), dL(35, 126, 55, 126), dL(155, 110, 155, 126), dL(145, 126, 165, 126), dP('M78 84 L100 84 M94 78 L100 84 L94 90'), dP('M122 98 L100 98 M106 92 L100 98 L106 104')], [dT(45, 60, 'Ton PC'), dT(155, 60, 'Cible'), dT(100, 70, 'Requête'), dT(100, 120, 'Réponse')]) },
+
+ { name: 'linux', k: ['linux', 'terminal', 'bash', 'shell'], title: 'Terminal Linux (bash)',
+   func: 'Interface en ligne de commande pour piloter un système Linux : gérer les fichiers, les utilisateurs, les paquets et le réseau.',
+   usage: 'On ouvre un terminal et on tape une commande suivie de ses options. La commande man nom affiche l’aide ; sudo donne temporairement les droits administrateur.',
+   poss: ['Gérer fichiers et dossiers', 'Administrer un serveur', 'Installer des logiciels', 'Automatiser avec des scripts', 'Configurer le réseau'],
+   cmds: [['pwd', 'Afficher le dossier actuel'], ['ls -l', 'Lister les fichiers en détail'], ['cd dossier', 'Changer de dossier'], ['mkdir dossier', 'Créer un dossier'], ['cp source dest', 'Copier'], ['mv source dest', 'Déplacer ou renommer'], ['rm fichier', 'Supprimer un fichier'], ['cat fichier', 'Afficher un fichier'], ['sudo apt update', 'Mettre à jour la liste des paquets'], ['ip a', 'Afficher les interfaces réseau'], ['chmod +x script.sh', 'Rendre exécutable']],
+   shape: term([dT(100, 32, 'Terminal'), dT(100, 178, 'bash')]) },
+
+ { name: 'sql', k: ['sql', 'mysql', 'base de donnees', 'bdd'], title: 'SQL (langage de bases de données)',
+   func: 'Langage standard pour créer, interroger et modifier des bases de données relationnelles (MySQL, PostgreSQL, SQLite…).',
+   usage: 'On envoie des requêtes à un serveur de base de données, via un terminal ou un outil graphique. Chaque requête se termine par un point-virgule.',
+   poss: ['Stocker des données en tables', 'Rechercher et filtrer', 'Relier plusieurs tables', 'Produire des statistiques'],
+   cmds: [['SELECT * FROM table;', 'Lire toutes les lignes'], ['SELECT nom FROM table WHERE age > 18;', 'Lire avec un filtre'], ['INSERT INTO table (nom) VALUES (\'Léa\');', 'Ajouter une ligne'], ['UPDATE table SET age = 19 WHERE id = 1;', 'Modifier une ligne'], ['DELETE FROM table WHERE id = 1;', 'Supprimer une ligne'], ['CREATE TABLE table (id INT, nom TEXT);', 'Créer une table'], ['SELECT * FROM table ORDER BY nom;', 'Trier les résultats'], ['SELECT * FROM a JOIN b ON a.id = b.a_id;', 'Joindre deux tables']],
+   shape: dS([dO(100, 55, 50, 16), dP('M50 55 V140 M150 55 V140'), dP('M50 140 A50 16 0 0 0 150 140'), dP('M50 85 A50 16 0 0 0 150 85'), dP('M50 112 A50 16 0 0 0 150 112')], [dT(100, 32, 'Base de données'), dT(100, 172, 'Tables et lignes')]) },
+
+ { name: 'git', k: ['git', 'github', 'gitlab'], title: 'Git (gestion de versions)',
+   func: 'Logiciel qui garde l’historique des modifications d’un projet et permet de travailler à plusieurs grâce aux branches.',
+   usage: 'On initialise un dépôt, on enregistre les modifications par commits, puis on les partage avec un serveur comme GitHub ou GitLab.',
+   poss: ['Historique du code', 'Travail en équipe', 'Branches pour tester', 'Revenir en arrière', 'Héberger sur GitHub'],
+   cmds: [['git init', 'Créer un dépôt'], ['git clone url', 'Copier un dépôt distant'], ['git status', 'Voir l’état des fichiers'], ['git add .', 'Préparer toutes les modifications'], ['git commit -m "message"', 'Enregistrer une version'], ['git push', 'Envoyer vers le serveur'], ['git pull', 'Récupérer les changements'], ['git branch', 'Lister les branches'], ['git checkout -b nom', 'Créer et changer de branche'], ['git log --oneline', 'Voir l’historique']],
+   shape: dS([dC(40, 140, 8), dC(80, 140, 8), dC(120, 140, 8), dC(160, 140, 8), dL(48, 140, 72, 140), dL(88, 140, 112, 140), dL(128, 140, 152, 140), dP('M80 132 Q80 90 104 90'), dC(112, 90, 8), dL(120, 90, 142, 90), dC(150, 90, 8), dP('M156 98 Q160 120 160 132')], [dT(40, 166, 'main'), dT(130, 72, 'branche'), dT(160, 166, 'merge')]) },
+
+ { name: 'nmap', k: ['nmap', 'scan de ports', 'scanner de ports'], title: 'Nmap (scanner réseau)',
+   func: 'Outil libre qui découvre les machines d’un réseau et leurs ports ouverts, avec les services et les systèmes qui tournent.',
+   usage: 'En ligne de commande : nmap suivi d’une adresse ou d’une plage. À utiliser uniquement sur des réseaux pour lesquels tu as une autorisation : scanner sans permission est illégal.',
+   poss: ['Découvrir les machines', 'Lister les ports ouverts', 'Identifier les services', 'Auditer sa propre sécurité', 'Deviner un système d’exploitation'],
+   cmds: [['nmap 192.168.1.1', 'Scanner une machine'], ['nmap -sn 192.168.1.0/24', 'Lister les machines actives'], ['nmap -p 1-1000 192.168.1.1', 'Scanner des ports précis'], ['nmap -sV 192.168.1.1', 'Détecter les versions des services'], ['nmap -O 192.168.1.1', 'Deviner le système'], ['nmap -A 192.168.1.1', 'Scan complet']],
+   shape: dS([dC(100, 100, 22), dC(100, 100, 46), dC(100, 100, 70), dL(30, 100, 170, 100), dL(100, 30, 100, 170), dL(100, 100, 150, 50), dC(130, 118, 3), dC(68, 78, 3), dC(112, 142, 3)], [dT(100, 20, 'Réseau analysé'), dT(172, 38, 'Balayage', 'end'), dT(136, 126, 'Port ouvert', 'start')]) },
+
+ { name: 'wireshark', k: ['wireshark'], title: 'Wireshark (analyseur de paquets)',
+   func: 'Logiciel libre qui capture et analyse le trafic réseau paquet par paquet, avec les protocoles décodés.',
+   usage: 'On choisit une interface réseau, on lance la capture, puis on filtre les paquets avec la barre de filtre pour analyser un échange précis. Les entrées ci-dessous sont des filtres d’affichage.',
+   poss: ['Dépanner un réseau', 'Analyser des protocoles', 'Repérer du trafic suspect', 'Comprendre TCP, DNS, HTTP', 'Enregistrer une capture (.pcap)'],
+   cmds: [['ip.addr == 192.168.1.10', 'Trafic d’une adresse IP'], ['tcp.port == 80', 'Trafic sur le port 80'], ['http', 'Paquets HTTP'], ['dns', 'Paquets DNS'], ['icmp', 'Paquets ping (ICMP)'], ['arp', 'Paquets ARP'], ['tcp.flags.syn == 1', 'Début de connexions TCP'], ['!(arp or dns)', 'Exclure ARP et DNS']],
+   shape: dS([dR(20, 40, 120, 100, 4), dL(20, 60, 140, 60), dL(30, 78, 130, 78), dL(30, 94, 130, 94), dL(30, 110, 130, 110), dL(30, 126, 110, 126), dC(138, 112, 26), dL(157, 131, 178, 152)], [dT(80, 32, 'Liste des paquets'), dT(150, 176, 'Analyse')]) },
+
+ { name: 'routeur', k: ['routeur', 'router', 'cisco', 'box'], title: 'Routeur (équipement réseau)',
+   func: 'Équipement qui relie des réseaux différents et dirige les paquets selon leur adresse IP, par exemple entre un réseau local et internet.',
+   usage: 'On le configure par une interface web ou en ligne de commande. Sur un routeur Cisco, on se connecte en console ou en SSH, puis on passe en mode administrateur avec enable.',
+   poss: ['Relier réseau local et internet', 'Routage entre réseaux', 'Faire du NAT et du DHCP', 'Filtrer avec des ACL', 'Fournir le Wi-Fi (box)'],
+   cmds: [['enable', 'Passer en mode privilégié'], ['configure terminal', 'Entrer en configuration'], ['show ip interface brief', 'État des interfaces'], ['show running-config', 'Voir la configuration active'], ['interface g0/0', 'Choisir une interface'], ['ip address 192.168.1.1 255.255.255.0', 'Donner une adresse IP'], ['no shutdown', 'Activer l’interface'], ['copy running-config startup-config', 'Sauvegarder la configuration']],
+   shape: dS([dR(30, 110, 140, 40, 6), dL(60, 110, 48, 62), dL(140, 110, 152, 62), dC(48, 58, 4), dC(152, 58, 4), dC(52, 130, 3), dC(66, 130, 3), dC(80, 130, 3), dR(112, 124, 10, 14), dR(128, 124, 10, 14), dR(144, 124, 10, 14), dP('M82 70 Q100 54 118 70'), dP('M72 58 Q100 34 128 58')], [dT(100, 26, 'Wi-Fi'), dT(48, 44, 'Antenne'), dT(152, 44, 'Antenne'), dT(66, 168, 'Voyants'), dT(133, 168, 'Ports')]) },
+
+ { name: 'switch', k: ['switch', 'commutateur'], title: 'Switch (commutateur réseau)',
+   func: 'Équipement qui relie les machines d’un réseau local et envoie chaque trame uniquement vers le bon port grâce aux adresses MAC.',
+   usage: 'On branche les machines en Ethernet. Un switch administrable se configure en ligne de commande ou en web : VLAN, sécurité des ports, supervision.',
+   poss: ['Relier les PC d’un réseau local', 'Créer des VLAN', 'Limiter l’accès par port', 'Alimenter des équipements (PoE)', 'Agréger des liens'],
+   cmds: [['show vlan brief', 'Lister les VLAN'], ['show mac address-table', 'Voir les adresses MAC apprises'], ['vlan 10', 'Créer le VLAN 10'], ['interface fa0/1', 'Choisir un port'], ['switchport mode access', 'Port pour un poste'], ['switchport access vlan 10', 'Mettre le port dans le VLAN 10'], ['switchport mode trunk', 'Port de liaison entre switchs'], ['show interfaces status', 'État des ports']],
+   shape: dS([dR(15, 95, 170, 45, 6), dP('M28 108h12v16h-12z M46 108h12v16h-12z M64 108h12v16h-12z M82 108h12v16h-12z M106 108h12v16h-12z M124 108h12v16h-12z M142 108h12v16h-12z M160 108h12v16h-12z'), dL(34, 124, 34, 160), dL(70, 124, 70, 150), dL(112, 124, 112, 160)], [dT(100, 84, 'Ports Ethernet'), dT(100, 178, 'Câbles vers les machines')]) },
+
+ { name: 'raspberry pi', k: ['raspberry pi', 'raspberry', 'rpi'], title: 'Raspberry Pi (mini-ordinateur)',
+   func: 'Ordinateur complet de la taille d’une carte bancaire, avec processeur, mémoire, USB, réseau et broches GPIO pour piloter de l’électronique.',
+   usage: 'On installe un système (Raspberry Pi OS) sur une carte microSD, puis on branche alimentation, écran et clavier, ou on s’y connecte à distance en SSH.',
+   poss: ['Serveur domestique', 'Projets électroniques avec GPIO', 'Station multimédia', 'Apprendre Linux et Python', 'Caméra et objets connectés'],
+   cmds: [['sudo apt update', 'Mettre à jour la liste des paquets'], ['sudo apt full-upgrade', 'Mettre à jour le système'], ['sudo raspi-config', 'Menu de configuration'], ['hostname -I', 'Afficher l’adresse IP'], ['ssh utilisateur@adresse_ip', 'Se connecter à distance'], ['pinout', 'Afficher le brochage GPIO'], ['python3 script.py', 'Lancer un script Python'], ['sudo reboot', 'Redémarrer'], ['sudo shutdown now', 'Éteindre']],
+   shape: dS([dR(20, 50, 160, 100, 8), dR(36, 56, 110, 12), dL(36, 62, 146, 62), dR(80, 92, 36, 36, 4), dR(36, 92, 30, 24, 3), dR(150, 84, 30, 18), dR(150, 108, 30, 18), dR(150, 132, 30, 16), dC(30, 140, 3), dC(130, 140, 3)], [dT(91, 44, 'Broches GPIO'), dT(51, 86, 'RAM'), dT(178, 78, 'USB', 'end'), dT(98, 168, 'Processeur')]) },
+
+ { name: 'arduino', k: ['arduino'], title: 'Arduino (carte à microcontrôleur)',
+   func: 'Carte électronique programmable avec un microcontrôleur, qui lit des capteurs et commande des LED, moteurs ou relais.',
+   usage: 'On écrit un programme (sketch) dans l’IDE Arduino : setup() s’exécute une fois, loop() se répète. On le téléverse ensuite par câble USB. Les entrées ci-dessous sont des instructions du langage Arduino.',
+   poss: ['Lire des capteurs', 'Allumer LED et moteurs', 'Domotique et robots', 'Prototyper un objet connecté'],
+   cmds: [['pinMode(13, OUTPUT);', 'Configurer une broche en sortie'], ['digitalWrite(13, HIGH);', 'Mettre une sortie à 1'], ['digitalRead(2)', 'Lire une entrée numérique'], ['analogRead(A0)', 'Lire une entrée analogique'], ['delay(1000);', 'Attendre 1 seconde'], ['Serial.begin(9600);', 'Démarrer la liaison série'], ['Serial.println("Bonjour");', 'Écrire sur le moniteur série']],
+   shape: dS([dR(25, 60, 150, 80, 10), dR(10, 75, 30, 24, 2), dR(10, 112, 30, 22, 2), dR(90, 88, 50, 20, 2), dR(60, 64, 90, 8), dR(60, 128, 90, 8), dC(60, 105, 6), dC(160, 92, 3)], [dT(8, 68, 'USB', 'start'), dT(105, 52, 'Broches'), dT(115, 158, 'Microcontrôleur')]) },
+
+ { name: 'transistor', k: ['transistor'], title: 'Transistor (composant électronique)',
+   func: 'Composant semi-conducteur qui sert d’interrupteur commandé ou d’amplificateur : un petit courant sur la base contrôle un courant plus fort.',
+   usage: 'On le place dans un circuit avec une résistance sur la base. Quand la base reçoit un courant suffisant, le courant passe entre le collecteur et l’émetteur.',
+   poss: ['Interrupteur électronique', 'Amplifier un signal', 'Commander un relais ou un moteur', 'Brique des circuits logiques'], cmds: [],
+   shape: dS([dC(100, 100, 42), dL(40, 100, 80, 100), dL(80, 76, 80, 124), dP('M80 92 L112 68 L112 38'), dP('M80 108 L112 132 L112 162'), dP('M98 128 L110 131 L104 119')], [dT(36, 92, 'Base', 'start'), dT(118, 44, 'Collecteur', 'start'), dT(118, 166, 'Émetteur', 'start')]) },
+
+ { name: 'résistance', k: ['resistance', 'resistor'], title: 'Résistance (composant électronique)',
+   func: 'Composant qui limite le courant dans un circuit et abaisse la tension ; sa valeur s’exprime en ohms (Ω).',
+   usage: 'On la place en série avec le composant à protéger (une LED, par exemple). La valeur se lit avec les anneaux de couleur ou se calcule avec la loi d’Ohm : U = R × I.',
+   poss: ['Protéger une LED', 'Diviseur de tension', 'Limiter un courant', 'Résistance de rappel (pull-up)'], cmds: [],
+   shape: dS([dP('M20 100 H55 L62 80 L76 120 L90 80 L104 120 L118 80 L132 120 L139 100 H180'), dP('M70 150 H130 M122 144 L130 150 L122 156')], [dT(100, 64, 'Résistance (Ω)'), dT(32, 118, 'Borne'), dT(168, 118, 'Borne'), dT(100, 172, 'Courant I')]) },
+
+ { name: 'led', k: ['led', 'diode'], title: 'LED (diode électroluminescente)',
+   func: 'Composant qui émet de la lumière quand un courant le traverse dans le bon sens, avec très peu de chaleur.',
+   usage: 'On la branche avec l’anode (+, patte longue) vers le positif et la cathode (−) vers la masse, toujours avec une résistance en série pour limiter le courant.',
+   poss: ['Voyant lumineux', 'Éclairage basse consommation', 'Affichage et signalisation', 'Indicateur dans un montage Arduino'], cmds: [],
+   shape: dS([dP('M70 70 L70 130 L120 100 Z'), dL(120, 70, 120, 130), dL(30, 100, 70, 100), dL(120, 100, 170, 100), dP('M108 62 L128 42 M121 42 L128 42 L128 49'), dP('M128 70 L148 50 M141 50 L148 50 L148 57')], [dT(30, 118, 'Anode (+)', 'start'), dT(170, 118, 'Cathode (−)', 'end'), dT(138, 34, 'Lumière')]) },
+
+ { name: 'oscilloscope', k: ['oscilloscope', 'oscillo'], title: 'Oscilloscope (instrument de mesure)',
+   func: 'Instrument qui affiche l’évolution d’une tension en fonction du temps, sous forme de courbe.',
+   usage: 'On relie la sonde au point à mesurer, on règle la base de temps et la sensibilité verticale, puis on stabilise l’image avec le déclenchement (trigger).',
+   poss: ['Visualiser des signaux', 'Mesurer fréquence et amplitude', 'Déboguer un circuit', 'Observer bruit et parasites'], cmds: [],
+   shape: dS([dR(20, 35, 160, 130, 8), dR(32, 47, 100, 76, 4), dL(82, 47, 82, 123), dL(32, 85, 132, 85), dP('M34 85 Q47 52 60 85 T86 85 T112 85 T132 85'), dC(156, 62, 9), dC(156, 94, 9), dC(156, 126, 9), dC(50, 148, 7), dC(82, 148, 7)], [dT(82, 28, 'Écran'), dT(156, 152, 'Boutons'), dT(66, 178, 'Entrées (sondes)')]) },
+
+ { name: 'multimètre', k: ['multimetre', 'voltmetre'], title: 'Multimètre (instrument de mesure)',
+   func: 'Appareil qui mesure la tension, le courant et la résistance, et teste la continuité d’un circuit.',
+   usage: 'On tourne le sélecteur sur la grandeur voulue, on branche les cordons sur les bonnes bornes, puis on touche les points à mesurer. Pour un courant, on mesure en série.',
+   poss: ['Mesurer une tension', 'Mesurer un courant', 'Mesurer une résistance', 'Tester la continuité'], cmds: [],
+   shape: dS([dR(50, 25, 100, 150, 12), dR(62, 38, 76, 30, 3), dC(100, 112, 28), dL(100, 112, 116, 94), dC(75, 158, 5), dC(100, 158, 5), dC(125, 158, 5)], [dT(100, 18, 'Afficheur'), dT(154, 114, 'Sélecteur', 'start'), dT(100, 190, 'Bornes')]) },
+
+ { name: 'pare-feu', k: ['pare feu', 'parefeu', 'firewall'], title: 'Pare-feu (firewall)',
+   func: 'Dispositif matériel ou logiciel qui filtre le trafic réseau selon des règles et bloque les connexions non autorisées.',
+   usage: 'On définit des règles : quels ports, adresses et protocoles sont autorisés, en entrée et en sortie. Tout ce qui n’est pas autorisé est refusé.',
+   poss: ['Bloquer les accès non autorisés', 'Filtrer par port et adresse', 'Séparer des zones (DMZ)', 'Journaliser le trafic'],
+   cmds: [['sudo ufw status', 'État du pare-feu (Linux)'], ['sudo ufw enable', 'Activer UFW'], ['sudo ufw allow 22', 'Autoriser le port 22 (SSH)'], ['sudo ufw deny 23', 'Bloquer le port 23'], ['sudo iptables -L', 'Lister les règles iptables'], ['netsh advfirewall show allprofiles', 'État du pare-feu Windows']],
+   shape: dS([dR(30, 50, 140, 100, 4), dL(30, 83, 170, 83), dL(30, 116, 170, 116), dL(100, 50, 100, 83), dL(65, 83, 65, 116), dL(135, 83, 135, 116), dL(100, 116, 100, 150)], [dT(100, 40, 'Pare-feu'), dT(100, 170, 'Trafic filtré')]) },
+ E('powershell', ['powershell', 'pwsh'], 'PowerShell (shell Windows)', 'Interface en ligne de commande et langage de script de Windows, très utilisée pour administrer des postes et des serveurs.', 'On l’ouvre depuis le menu Démarrer ; ses commandes (cmdlets) ont la forme Verbe-Nom, comme Get-Process.', ['Administrer Windows', 'Automatiser avec des scripts .ps1', 'Gérer utilisateurs et services'], [['Get-Process', 'Lister les processus'], ['Get-Service', 'Lister les services'], ['Get-NetIPAddress', 'Voir les adresses IP'], ['Test-NetConnection 8.8.8.8', 'Tester une connexion'], ['Get-ChildItem', 'Lister les fichiers'], ['Set-ExecutionPolicy RemoteSigned', 'Autoriser les scripts signés']], term([dT(100, 32, 'Terminal'), dT(100, 178, 'PowerShell')])),
+ E('docker', ['docker', 'conteneur'], 'Docker (conteneurs)', 'Outil qui fait tourner des applications dans des conteneurs isolés, avec tout ce dont elles ont besoin.', 'On télécharge une image, puis on lance un conteneur à partir d’elle ; docker compose gère plusieurs conteneurs ensemble.', ['Déployer des services rapidement', 'Isoler des applications', 'Reproduire un environnement'], [['docker ps', 'Lister les conteneurs actifs'], ['docker images', 'Lister les images'], ['docker run -d -p 80:80 nginx', 'Lancer un serveur web'], ['docker stop nom', 'Arrêter un conteneur'], ['docker build -t nom .', 'Construire une image'], ['docker compose up -d', 'Lancer plusieurs services']], dS([dR(30, 90, 140, 55, 4), dR(40, 100, 28, 18, 2), dR(74, 100, 28, 18, 2), dR(108, 100, 28, 18, 2), dR(40, 122, 28, 18, 2), dR(74, 122, 28, 18, 2), dP('M20 150 Q60 165 100 150 Q140 165 180 150')], [dT(100, 80, 'Conteneurs isolés'), dT(100, 182, 'Moteur Docker')])),
+ E('html', ['html', 'balise'], 'HTML (langage de pages web)', 'Langage de balisage qui décrit la structure d’une page web : titres, paragraphes, liens, images, formulaires.', 'On écrit des balises dans un fichier .html, puis on l’ouvre dans un navigateur. Le style s’ajoute avec le CSS.', ['Créer des pages web', 'Structurer un contenu', 'Ajouter des formulaires'], [['<h1>Titre</h1>', 'Titre principal'], ['<p>Texte</p>', 'Paragraphe'], ['<a href="page.html">Lien</a>', 'Lien'], ['<img src="image.png" alt="">', 'Image'], ['<ul><li>Élément</li></ul>', 'Liste'], ['<div>…</div>', 'Bloc de contenu']], term([dT(100, 32, 'Navigateur'), dT(100, 178, 'Fichier .html')])),
+ E('css', ['css'], 'CSS (feuilles de style)', 'Langage qui définit l’apparence d’une page web : couleurs, polices, tailles et mise en page.', 'Les règles s’écrivent dans un fichier .css lié à la page, sous la forme sélecteur { propriété: valeur; }.', ['Changer couleurs et polices', 'Mettre en page avec flex et grid', 'Adapter au mobile'], [['color: red;', 'Couleur du texte'], ['background: #0f172a;', 'Couleur de fond'], ['margin: 10px;', 'Marge extérieure'], ['padding: 10px;', 'Marge intérieure'], ['display: flex;', 'Disposition flexible'], ['font-size: 16px;', 'Taille du texte']], term([dT(100, 32, 'Feuille de style'), dT(100, 178, 'Fichier .css')])),
+ E('langage c', ['c', 'langage c', 'gcc'], 'Langage C', 'Langage de programmation proche de la machine, utilisé pour les systèmes, les logiciels rapides et les microcontrôleurs.', 'On écrit un fichier .c, on le compile avec gcc, puis on lance l’exécutable obtenu.', ['Systèmes embarqués', 'Logiciels rapides', 'Comprendre la mémoire'], [['#include <stdio.h>', 'Importer les entrées-sorties'], ['int main() { return 0; }', 'Fonction principale'], ['printf("Bonjour\\n");', 'Afficher du texte'], ['scanf("%d", &n);', 'Lire un entier'], ['gcc fichier.c -o programme', 'Compiler'], ['./programme', 'Exécuter (Linux)']], term([dT(100, 32, 'Éditeur de code'), dT(100, 178, 'Fichier .c')])),
+ E('kali linux', ['kali', 'kali linux'], 'Kali Linux (cybersécurité)', 'Distribution Linux qui regroupe de nombreux outils de test d’intrusion et d’audit de sécurité.', 'On l’utilise en machine virtuelle ou sur clé USB. Utilise ses outils uniquement sur des systèmes dont tu as l’autorisation : sinon, c’est illégal.', ['Auditer son propre réseau', 'S’entraîner sur des machines de test', 'Découvrir les outils de cyber'], [['sudo apt update', 'Mettre à jour les paquets'], ['sudo apt install nom', 'Installer un outil'], ['nmap -sV ip', 'Scanner une machine autorisée'], ['ip a', 'Voir les interfaces réseau'], ['whoami', 'Afficher l’utilisateur courant']], term([dT(100, 32, 'Terminal'), dT(100, 178, 'Distribution de cybersécurité')])),
+ E('dns', ['dns', 'nslookup', 'dig'], 'DNS (noms de domaine)', 'Service qui traduit un nom comme google.com en adresse IP, comme un annuaire d’internet.', 'Un poste interroge un serveur DNS (souvent celui de la box ou du réseau), qui renvoie l’adresse IP du nom demandé.', ['Résoudre les noms en adresses IP', 'Dépanner un accès internet', 'Configurer un DNS local'], [['nslookup google.com', 'Interroger le DNS'], ['dig google.com', 'Interroger en détail (Linux)'], ['nslookup -type=MX google.com', 'Voir les serveurs de messagerie'], ['ipconfig /flushdns', 'Vider le cache DNS (Windows)'], ['ipconfig /displaydns', 'Voir le cache DNS']], dCs('Ton PC', 'Serveur DNS', 'Quel nom ?', 'Adresse IP')),
+ E('dhcp', ['dhcp'], 'DHCP (adresses automatiques)', 'Service qui donne automatiquement une adresse IP, un masque, une passerelle et un DNS aux machines qui se connectent.', 'Un poste qui rejoint le réseau envoie une demande ; le serveur DHCP (souvent la box ou le routeur) lui attribue une adresse pour une durée limitée, le bail.', ['Éviter la configuration manuelle', 'Réserver une adresse à une machine', 'Gérer une plage d’adresses'], [['ipconfig /release', 'Libérer l’adresse (Windows)'], ['ipconfig /renew', 'Redemander une adresse (Windows)'], ['sudo dhclient -r', 'Libérer le bail (Linux)'], ['sudo dhclient', 'Redemander un bail (Linux)'], ['show ip dhcp binding', 'Voir les baux (Cisco)'], ['ip dhcp pool NOM', 'Créer une plage (Cisco)']], dCs('Poste', 'Serveur DHCP', 'Une IP ?', 'Voici ton IP')),
+ E('ssh', ['ssh', 'openssh', 'scp'], 'SSH (connexion à distance sécurisée)', 'Protocole qui permet de se connecter à une machine à distance et d’y taper des commandes, avec un échange chiffré.', 'On se connecte avec ssh utilisateur@adresse ; une paire de clés permet de se passer du mot de passe.', ['Administrer un serveur ou un Raspberry Pi', 'Copier des fichiers de façon sûre', 'Se connecter par clé'], [['ssh utilisateur@192.168.1.10', 'Se connecter'], ['ssh -p 2222 utilisateur@ip', 'Se connecter sur un autre port'], ['ssh-keygen', 'Créer une paire de clés'], ['ssh-copy-id utilisateur@ip', 'Installer sa clé sur la machine'], ['scp fichier utilisateur@ip:/dossier', 'Copier un fichier']], dCs('Client', 'Serveur SSH', 'Connexion', 'Session chiffrée')),
+ E('http', ['http', 'https', 'curl', 'wget'], 'HTTP et HTTPS (le web)', 'Protocole du web : le navigateur demande une page à un serveur, qui répond avec son contenu ; HTTPS ajoute le chiffrement.', 'En ligne de commande, curl teste une requête sans navigateur. Les codes de réponse indiquent le résultat : 200 réussi, 404 introuvable, 500 erreur du serveur.', ['Tester un site ou une API', 'Comprendre les codes de réponse', 'Télécharger des fichiers'], [['curl https://exemple.fr', 'Récupérer une page'], ['curl -I https://exemple.fr', 'Voir les en-têtes de réponse'], ['curl -X POST -d "a=1" URL', 'Envoyer une requête POST'], ['wget URL', 'Télécharger un fichier']], dCs('Navigateur', 'Serveur web', 'GET /page', '200 + contenu')),
+ E('vpn', ['vpn'], 'VPN (réseau privé virtuel)', 'Crée un tunnel chiffré entre ton appareil et un autre réseau, comme si tu y étais branché directement.', 'On installe un client VPN, on se connecte avec ses identifiants ou une clé, puis le trafic passe par le tunnel.', ['Accéder à un réseau distant', 'Protéger le trafic sur un Wi-Fi public', 'Relier deux sites'], [], dS([dR(15, 75, 45, 40, 4), dR(140, 75, 45, 40, 4), dL(60, 88, 140, 88), dL(60, 102, 140, 102), dR(88, 84, 24, 18, 2), dP('M94 84 V78 Q100 70 106 78 V84')], [dT(38, 66, 'Toi'), dT(162, 66, 'Réseau distant'), dT(100, 128, 'Tunnel chiffré')])),
+ E('vlan', ['vlan'], 'VLAN (réseau local virtuel)', 'Sépare un même switch en plusieurs réseaux logiques isolés, pour mieux organiser et sécuriser le réseau.', 'On crée le VLAN sur le switch, puis on affecte chaque port à un VLAN ; un port trunk transporte plusieurs VLAN entre deux switchs.', ['Isoler des services', 'Réduire le trafic de diffusion', 'Renforcer la sécurité'], [['vlan 10', 'Créer le VLAN 10'], ['name ELEVES', 'Nommer le VLAN'], ['interface fa0/1', 'Choisir un port'], ['switchport mode access', 'Port pour un poste'], ['switchport access vlan 10', 'Affecter le port au VLAN 10'], ['show vlan brief', 'Lister les VLAN']], dS([dR(20, 100, 160, 36, 6), dP('M32 112h12v14h-12z M50 112h12v14h-12z M68 112h12v14h-12z M116 112h12v14h-12z M134 112h12v14h-12z M152 112h12v14h-12z'), dR(30, 40, 60, 20, 3), dR(110, 40, 60, 20, 3), dL(38, 100, 38, 60), dL(74, 100, 74, 60), dL(122, 100, 122, 60), dL(158, 100, 158, 60)], [dT(60, 34, 'VLAN 10'), dT(140, 34, 'VLAN 20'), dT(100, 156, 'Un seul switch')])),
+ E('chiffrement', ['chiffrement', 'cryptographie', 'hachage', 'hash', 'sha256'], 'Chiffrement et hachage', 'Le chiffrement rend des données illisibles sans clé ; le hachage en calcule une empreinte unique pour vérifier qu’elles n’ont pas changé.', 'On chiffre avec une clé (symétrique ou paire de clés) et on utilise un hachage pour contrôler l’intégrité d’un fichier ou stocker des mots de passe.', ['Protéger la confidentialité', 'Vérifier l’intégrité d’un fichier', 'Signer et authentifier'], [['sha256sum fichier', 'Empreinte SHA-256 (Linux)'], ['certutil -hashfile fichier SHA256', 'Empreinte SHA-256 (Windows)'], ['openssl rand -hex 16', 'Générer une valeur aléatoire'], ['ssh-keygen', 'Créer une paire de clés'], ['gpg --gen-key', 'Créer une clé GPG']], dS([dR(60, 85, 80, 65, 6), dP('M75 85 V65 Q75 40 100 40 Q125 40 125 65 V85'), dC(100, 112, 7), dL(100, 119, 100, 136)], [dT(100, 28, 'Données protégées'), dT(100, 170, 'Clé')])),
+ E('condensateur', ['condensateur', 'capacite'], 'Condensateur (composant électronique)', 'Composant qui stocke temporairement de l’énergie électrique ; sa capacité s’exprime en farads (F).', 'On le place en parallèle sur une alimentation pour lisser la tension, ou dans un filtre. Respecte le sens (+/−) pour les condensateurs polarisés.', ['Lisser une alimentation', 'Filtrer un signal', 'Temporiser un circuit'], [], dS([dL(30, 100, 85, 100), dL(115, 100, 170, 100), dL(85, 65, 85, 135), dL(115, 65, 115, 135), dP('M58 78 H70 M64 72 V84')], [dT(100, 52, 'Armatures'), dT(100, 160, 'Capacité en farads (F)')])),
+ E('relais', ['relais', 'relay'], 'Relais (interrupteur commandé)', 'Interrupteur électromécanique commandé par un petit courant dans une bobine, qui commute un circuit de puissance.', 'Un microcontrôleur alimente la bobine (souvent via un transistor), ce qui ferme ou ouvre le contact du circuit à piloter.', ['Commander une lampe ou un moteur', 'Isoler commande et puissance', 'Domotique'], [], dS([dR(20, 95, 70, 50, 4), dP('M32 120 Q40 104 48 120 T64 120 T80 120'), dC(130, 60, 4), dC(130, 150, 4), dL(130, 64, 130, 100), dL(130, 100, 150, 130), dL(130, 146, 130, 130)], [dT(55, 86, 'Bobine'), dT(160, 100, 'Contact', 'start')])),
+ E('esp32', ['esp32'], 'ESP32 (microcontrôleur Wi-Fi)', 'Carte à microcontrôleur avec Wi-Fi et Bluetooth intégrés, très utilisée pour les objets connectés.', 'On la programme avec l’IDE Arduino ou MicroPython, par câble USB. Elle se connecte au Wi-Fi puis envoie ses mesures à un serveur.', ['Objets connectés', 'Stations de mesure', 'Domotique'], [['WiFi.begin("ssid", "mot_de_passe");', 'Se connecter au Wi-Fi'], ['WiFi.status() == WL_CONNECTED', 'Tester la connexion'], ['pinMode(2, OUTPUT);', 'Configurer une broche'], ['digitalWrite(2, HIGH);', 'Allumer une sortie'], ['Serial.begin(115200);', 'Démarrer la liaison série'], ['delay(1000);', 'Attendre 1 seconde']], dS([dR(30, 50, 140, 100, 6), dR(80, 80, 40, 40, 3), dR(36, 56, 128, 8), dR(36, 136, 128, 8), dP('M40 90 h20 v10 h-20 v10 h20'), dR(85, 150, 30, 16, 2)], [dT(100, 40, 'Broches'), dT(50, 128, 'Antenne', 'start'), dT(100, 180, 'USB')])),
+ E('plaque d essai', ['breadboard', 'plaque d essai', 'platine d essai'], 'Plaque d’essai (breadboard)', 'Plaque percée qui permet de monter un circuit électronique sans soudure.', 'On enfonce composants et fils dans les trous : les trous d’une même rangée sont reliés, et les rails latéraux servent à l’alimentation.', ['Prototyper un montage', 'Tester un circuit avec Arduino', 'Modifier un circuit facilement'], [], dS([dR(20, 50, 160, 100, 4), dL(20, 100, 180, 100), dDots(62), dDots(76), dDots(124), dDots(138)], [dT(100, 42, 'Rails d’alimentation'), dT(100, 168, 'Rainure centrale')])),
+ E('loi d ohm', ['loi d ohm', 'ohm'], 'Loi d’Ohm', 'Relation entre la tension U, le courant I et la résistance R d’un circuit.', 'On l’utilise pour calculer une des trois grandeurs quand on connaît les deux autres, par exemple pour choisir la résistance d’une LED.', ['Dimensionner une résistance', 'Calculer un courant', 'Calculer une puissance'], [['U = R × I', 'Tension en volts'], ['I = U / R', 'Courant en ampères'], ['R = U / I', 'Résistance en ohms'], ['P = U × I', 'Puissance en watts'], ['R = (Valim − VLED) / ILED', 'Résistance pour une LED']], dS([dP('M100 35 L40 150 L160 150 Z'), dL(70, 105, 130, 105), dL(100, 105, 100, 150)], [dT(100, 92, 'U'), dT(70, 134, 'R'), dT(130, 134, 'I')])),
+ E('lora', ['lora', 'lorawan', 'chirpstack'], 'LoRa et LoRaWAN', 'Technologie radio à longue portée et très faible consommation, pour envoyer de petites données depuis des capteurs.', 'Les capteurs envoient leurs messages à une passerelle, qui les transmet à un serveur réseau (comme ChirpStack), puis à une application.', ['Capteurs agricoles ou urbains', 'Relevés à distance', 'Objets sur batterie'], [], dS([dR(15, 125, 40, 30, 4), dP('M62 130 Q74 118 62 104 M72 134 Q90 118 76 98'), dR(80, 65, 40, 36, 4), dL(100, 65, 100, 40), dP('M88 42 Q100 28 112 42'), dR(145, 125, 40, 30, 4), dL(120, 83, 165, 83), dL(165, 83, 165, 125)], [dT(35, 168, 'Capteur'), dT(100, 118, 'Passerelle'), dT(165, 168, 'Serveur')])),
+ E('mqtt', ['mqtt', 'mosquitto'], 'MQTT (messagerie pour objets connectés)', 'Protocole léger où des appareils publient des messages sur des sujets (topics), reçus par ceux qui s’y abonnent via un broker.', 'On installe un broker (comme Mosquitto), puis les capteurs publient et les applications s’abonnent aux topics.', ['Relier capteurs et applications', 'Domotique et IoT', 'Alimenter un tableau de bord'], [['mosquitto_sub -h ip -t capteur/temp', 'S’abonner à un topic'], ['mosquitto_pub -h ip -t capteur/temp -m "21.5"', 'Publier un message'], ['mosquitto -v', 'Lancer le broker en détail'], ['mosquitto_sub -h ip -t "#"', 'Écouter tous les topics']], dS([dC(100, 100, 24), dR(15, 40, 50, 28, 4), dR(15, 132, 50, 28, 4), dR(135, 86, 50, 28, 4), dL(65, 54, 80, 86), dL(65, 146, 80, 114), dL(124, 100, 135, 100)], [dT(40, 32, 'Publieur'), dT(40, 176, 'Publieur'), dT(160, 78, 'Abonné'), dT(100, 142, 'Broker')])),
+ E('fer à souder', ['fer a souder', 'soudure', 'soudage'], 'Fer à souder', 'Outil chauffant qui fait fondre de l’étain pour relier durablement des composants à un circuit imprimé.', 'On chauffe en même temps la patte et la pastille, on applique l’étain, puis on retire l’étain et le fer. Travaille dans un endroit aéré et repose toujours le fer sur son support.', ['Monter des circuits', 'Réparer un câble ou un connecteur', 'Assembler un kit électronique'], [], dS([dR(15, 94, 75, 24, 10), dR(90, 99, 40, 14, 2), dP('M130 99 L168 106 L130 113'), dP('M150 88 Q155 76 150 66 M162 90 Q167 78 162 68')], [dT(52, 84, 'Poignée'), dT(150, 130, 'Panne chauffante')])),
+ E('câble ethernet', ['rj45', 'cable ethernet', 'cable reseau', 'ethernet'], 'Câble Ethernet (RJ45)', 'Câble à paires torsadées terminé par des connecteurs RJ45, qui relie des équipements d’un réseau filaire.', 'On le branche entre la carte réseau et un switch ou un routeur. Il existe des catégories (Cat5e, Cat6…) selon le débit.', ['Relier PC, switch et routeur', 'Réseaux jusqu’au gigabit et plus', 'Alimenter des équipements en PoE'], [], dS([dR(60, 70, 80, 60, 4), dR(88, 62, 24, 8, 1), dP('M76 84 V108 M84 84 V108 M92 84 V108 M100 84 V108 M108 84 V108 M116 84 V108 M124 84 V108'), dL(100, 130, 100, 170)], [dT(100, 54, 'Clip'), dT(150, 98, '8 contacts', 'start'), dT(100, 184, 'Câble')])),
+ E('traceroute', ['tracert', 'traceroute', 'pathping'], 'tracert / traceroute (chemin réseau)', 'Commande qui affiche les routeurs (sauts) traversés par les paquets pour atteindre une destination, avec le temps de chaque saut.', 'Sous Windows on tape tracert, sous Linux traceroute, suivi d’un nom ou d’une IP. Les étoiles signalent un saut qui ne répond pas.', ['Repérer où le réseau coince', 'Mesurer la latence par saut', 'Comprendre le chemin vers internet'], [['tracert google.com', 'Tracer la route (Windows)'], ['tracert -d google.com', 'Sans résolution des noms'], ['pathping google.com', 'Route et pertes (Windows)'], ['traceroute google.com', 'Tracer la route (Linux)'], ['mtr google.com', 'Suivi en continu (Linux)']], dS([dC(25, 100, 8), dC(70, 100, 8), dC(115, 100, 8), dC(175, 100, 8), dL(33, 100, 62, 100), dL(78, 100, 107, 100), dL(123, 100, 167, 100)], [dT(25, 82, 'Toi'), dT(95, 82, 'Routeurs (sauts)'), dT(175, 82, 'Cible')])),
+ E('netstat', ['netstat', 'ss'], 'netstat / ss (connexions réseau)', 'Affiche les connexions réseau, les ports en écoute et la table de routage d’une machine.', 'À taper dans un terminal ; sous Linux récent, ss remplace netstat.', ['Voir les ports ouverts', 'Repérer une connexion suspecte', 'Dépanner un service'], [['netstat -an', 'Connexions et ports'], ['netstat -ano', 'Avec l’identifiant du processus (Windows)'], ['netstat -rn', 'Table de routage'], ['ss -tuln', 'Ports en écoute (Linux)'], ['ss -tp', 'Connexions et processus (Linux)']], dTerm('Terminal', 'netstat / ss')),
+ E('arp', ['arp'], 'ARP (adresses IP et MAC)', 'Protocole et commande qui associent les adresses IP aux adresses MAC du réseau local.', 'Utile pour retrouver l’adresse MAC d’une machine ou repérer un conflit d’adresses.', ['Retrouver une adresse MAC', 'Détecter un conflit d’IP', 'Comprendre le réseau local'], [['arp -a', 'Afficher la table ARP'], ['arp -d *', 'Vider la table (Windows, admin)'], ['ip neigh', 'Table des voisins (Linux)'], ['arping ip', 'Tester une adresse (Linux)']], dCs('Qui a cette IP ?', 'Machine', 'Requête ARP', 'Adresse MAC')),
+ E('systemctl', ['systemctl', 'systemd', 'journalctl'], 'systemctl (services Linux)', 'Commande qui contrôle les services d’un Linux avec systemd : démarrer, arrêter, activer au démarrage.', 'On l’utilise avec sudo, suivi de l’action et du nom du service. journalctl affiche les journaux.', ['Gérer les services', 'Lancer un service au démarrage', 'Lire les journaux'], [['systemctl status nom', 'État d’un service'], ['sudo systemctl start nom', 'Démarrer'], ['sudo systemctl stop nom', 'Arrêter'], ['sudo systemctl restart nom', 'Redémarrer'], ['sudo systemctl enable nom', 'Activer au démarrage'], ['journalctl -u nom -e', 'Voir les journaux du service']], dTerm('Terminal', 'systemd')),
+ E('cron', ['cron', 'crontab'], 'cron (tâches planifiées Linux)', 'Planificateur de tâches de Linux : il lance des commandes ou scripts à heures fixes.', 'On édite sa table avec crontab -e ; chaque ligne contient cinq champs (minute, heure, jour, mois, jour de la semaine) puis la commande.', ['Automatiser des sauvegardes', 'Lancer des scripts réguliers', 'Nettoyer des fichiers'], [['crontab -e', 'Éditer ses tâches'], ['crontab -l', 'Lister ses tâches'], ['0 8 * * * /chemin/script.sh', 'Tous les jours à 8 h'], ['*/5 * * * * commande', 'Toutes les 5 minutes'], ['@reboot commande', 'Au démarrage']], dTerm('Terminal', 'crontab')),
+ E('serveur web', ['serveur web', 'apache', 'nginx'], 'Serveur web (Apache, Nginx)', 'Logiciel qui répond aux requêtes HTTP des navigateurs en envoyant des pages ou des applications.', 'On l’installe, on place les fichiers du site dans son dossier (souvent /var/www/html), puis on teste l’adresse du serveur dans un navigateur.', ['Héberger un site', 'Servir une application', 'Faire proxy ou équilibrage de charge'], [['sudo apt install apache2', 'Installer Apache (Debian)'], ['sudo apt install nginx', 'Installer Nginx'], ['sudo systemctl status apache2', 'État d’Apache'], ['sudo nginx -t', 'Tester la configuration Nginx'], ['sudo systemctl reload nginx', 'Recharger Nginx'], ['curl http://localhost', 'Tester en local']], dCs('Navigateur', 'Serveur web', 'GET /index.html', 'Page HTML')),
+ E('active directory', ['active directory', 'ad', 'annuaire', 'gpo'], 'Active Directory (annuaire Windows)', 'Annuaire de Windows Server qui centralise les utilisateurs, les ordinateurs et les droits d’un domaine.', 'Un administrateur crée les comptes et les groupes, puis applique des stratégies (GPO) aux postes du domaine.', ['Gérer les comptes centralement', 'Appliquer des GPO', 'Contrôler les accès'], [['gpupdate /force', 'Appliquer les stratégies tout de suite'], ['gpresult /r', 'Voir les stratégies appliquées'], ['whoami /groups', 'Voir ses groupes'], ['net user', 'Lister les comptes locaux'], ['Get-ADUser -Filter *', 'Lister les utilisateurs (PowerShell)'], ['dsa.msc', 'Ouvrir Utilisateurs et ordinateurs AD']], dS([dC(100, 45, 10), dL(100, 55, 60, 100), dL(100, 55, 140, 100), dC(60, 108, 8), dC(140, 108, 8), dL(60, 116, 40, 150), dL(60, 116, 80, 150), dL(140, 116, 120, 150), dL(140, 116, 160, 150), dC(40, 156, 6), dC(80, 156, 6), dC(120, 156, 6), dC(160, 156, 6)], [dT(100, 26, 'Domaine'), dT(100, 182, 'Utilisateurs et ordinateurs')])),
+ E('script bash', ['script bash', 'script shell', 'sh', 'shell script'], 'Script Bash', 'Fichier texte contenant des commandes Linux exécutées à la suite, avec variables, conditions et boucles.', 'On commence par #!/bin/bash, on rend le fichier exécutable avec chmod +x, puis on le lance avec ./script.sh.', ['Automatiser des tâches', 'Administrer des serveurs', 'Enchaîner des commandes'], [['#!/bin/bash', 'Première ligne du script'], ['echo "Bonjour"', 'Afficher du texte'], ['read nom', 'Lire une saisie'], ['if [ "$x" -gt 3 ]; then … fi', 'Condition'], ['for i in 1 2 3; do … done', 'Boucle'], ['chmod +x script.sh', 'Rendre exécutable']], dTerm('Éditeur de code', 'Fichier .sh')),
+ E('c++', ['c++', 'cpp'], 'C++', 'Langage de programmation dérivé du C, avec des objets, utilisé pour les logiciels performants et les jeux.', 'On écrit un fichier .cpp, on le compile avec g++, puis on lance le programme.', ['Logiciels performants', 'Jeux vidéo', 'Systèmes embarqués'], [['#include <iostream>', 'Importer les entrées-sorties'], ['int main() { return 0; }', 'Fonction principale'], ['std::cout << "Bonjour" << std::endl;', 'Afficher du texte'], ['std::cin >> n;', 'Lire une valeur'], ['g++ fichier.cpp -o programme', 'Compiler'], ['./programme', 'Exécuter (Linux)']], dTerm('Éditeur de code', 'Fichier .cpp')),
+ E('php', ['php'], 'PHP (langage web côté serveur)', 'Langage de programmation exécuté côté serveur, très utilisé pour créer des sites web dynamiques.', 'Le code, placé dans un fichier .php entre <?php et ?>, est exécuté par le serveur web avant l’envoi de la page.', ['Sites web dynamiques', 'Formulaires et bases de données', 'API simples'], [['<?php echo "Bonjour"; ?>', 'Afficher du texte'], ['$x = 5;', 'Déclarer une variable'], ['if ($x > 3) { }', 'Condition'], ['foreach ($liste as $a) { }', 'Parcourir un tableau'], ['php fichier.php', 'Exécuter en ligne de commande'], ['php -S localhost:8000', 'Serveur de test local']], dTerm('Éditeur de code', 'Fichier .php')),
+ E('wi-fi', ['wifi', 'wi fi', 'wlan'], 'Wi-Fi (réseau sans fil)', 'Technologie de réseau sans fil par ondes radio, qui relie des appareils à un point d’accès.', 'Les appareils se connectent à un SSID avec une clé de sécurité (WPA2 ou WPA3). Les bandes courantes sont 2,4 GHz et 5 GHz.', ['Réseau sans fil', 'Choisir canal et bande', 'Sécuriser en WPA2/WPA3'], [['netsh wlan show interfaces', 'Infos Wi-Fi (Windows)'], ['netsh wlan show profiles', 'Réseaux enregistrés (Windows)'], ['nmcli dev wifi list', 'Lister les réseaux (Linux)'], ['iwconfig', 'Interfaces sans fil (Linux)']], dS([dC(100, 140, 5), dP('M80 122 Q100 108 120 122'), dP('M64 106 Q100 80 136 106'), dP('M48 90 Q100 52 152 90')], [dT(100, 40, 'Ondes radio'), dT(100, 168, 'Point d’accès')])),
+ E('modèle osi', ['osi', 'modele osi', 'tcp ip', 'couches'], 'Modèles OSI et TCP/IP', 'Modèles qui décrivent le fonctionnement des réseaux en couches : le modèle OSI en compte 7, le modèle TCP/IP en compte 4.', 'Chaque couche a un rôle et communique avec celle du dessus et du dessous. On s’en sert pour localiser une panne.', ['Comprendre un réseau', 'Localiser une panne', 'Associer protocoles et couches'], [['7 Application', 'HTTP, DNS, SSH'], ['6 Présentation', 'Formats, chiffrement'], ['5 Session', 'Ouverture des échanges'], ['4 Transport', 'TCP, UDP'], ['3 Réseau', 'IP, routeurs'], ['2 Liaison', 'Ethernet, MAC, switch'], ['1 Physique', 'Câbles, ondes']], dS([dP(Array.from({ length: 7 }, (_, i) => 'M45 ' + (28 + i * 20) + 'h110v16h-110z').join(' '))], [dT(100, 18, '7 couches'), dT(165, 40, 'Application', 'start'), dT(165, 160, 'Physique', 'start')])),
+ E('sous-réseau', ['masque', 'cidr', 'sous reseau', 'masque de sous reseau'], 'Masque de sous-réseau et CIDR', 'Le masque indique quelle partie d’une adresse IP désigne le réseau et laquelle désigne la machine ; la notation CIDR (/24) compte les bits du réseau.', 'Avec un /24 (255.255.255.0), 254 machines sont possibles. Nombre d’hôtes = 2^(32 − n) − 2.', ['Découper un réseau', 'Calculer les adresses', 'Choisir un masque'], [['/24 = 255.255.255.0', '254 hôtes'], ['/25 = 255.255.255.128', '126 hôtes'], ['/26 = 255.255.255.192', '62 hôtes'], ['/27 = 255.255.255.224', '30 hôtes'], ['/30 = 255.255.255.252', '2 hôtes'], ['ipcalc 192.168.1.0/24', 'Calculer un réseau (Linux)']], dS([dR(20, 80, 110, 30, 2), dR(130, 80, 50, 30, 2), dL(130, 70, 130, 120)], [dT(75, 70, 'Réseau (/24)'), dT(155, 70, 'Hôtes'), dT(100, 138, '255.255.255.0')])),
+ E('ports courants', ['ports', 'ports courants', 'numero de port'], 'Ports réseau courants', 'Un port est un numéro qui identifie un service sur une machine (de 0 à 65535) ; les ports bien connus vont de 0 à 1023.', 'Un service écoute sur un port précis ; un pare-feu autorise ou bloque le trafic port par port.', ['Ouvrir ou bloquer un service', 'Scanner ses propres ports', 'Repérer un service inconnu'], [['21', 'FTP'], ['22', 'SSH'], ['23', 'Telnet (non sécurisé)'], ['25', 'SMTP (envoi de mail)'], ['53', 'DNS'], ['80', 'HTTP'], ['110', 'POP3'], ['143', 'IMAP'], ['443', 'HTTPS'], ['3389', 'Bureau à distance (RDP)']], dS([dR(40, 40, 120, 110, 4), dL(40, 70, 160, 70), dL(40, 100, 160, 100), dL(40, 130, 160, 130), dC(55, 55, 3), dC(55, 85, 3), dC(55, 115, 3)], [dT(100, 28, 'Ports 0 à 65535'), dT(100, 172, 'Un port = un service')])),
+ E('ftp', ['ftp', 'sftp', 'filezilla'], 'FTP et SFTP (transfert de fichiers)', 'Protocoles de transfert de fichiers entre une machine et un serveur ; SFTP chiffre l’échange via SSH.', 'On se connecte avec un client en ligne de commande ou graphique (FileZilla). FTP envoie les mots de passe en clair : préfère SFTP.', ['Envoyer un site sur un serveur', 'Échanger des fichiers', 'Récupérer des sauvegardes'], [['ftp 192.168.1.10', 'Se connecter en FTP'], ['sftp utilisateur@192.168.1.10', 'Se connecter en SFTP'], ['ls', 'Lister les fichiers distants'], ['get fichier', 'Télécharger'], ['put fichier', 'Envoyer'], ['quit', 'Quitter']], dCs('Client', 'Serveur FTP', 'Demande', 'Fichier')),
+ E('serveur', ['serveur', 'server', 'rack'], 'Serveur (machine d’un réseau)', 'Ordinateur qui fournit un service aux autres machines : fichiers, web, messagerie, base de données…', 'Il tourne en continu, souvent sans écran, et s’administre à distance (SSH, bureau à distance). On le place dans une baie (rack) ou une salle technique.', ['Héberger un site ou des fichiers', 'Centraliser les comptes', 'Sauvegarder les données'], [['uptime', 'Durée de fonctionnement'], ['df -h', 'Espace disque'], ['free -h', 'Mémoire'], ['top', 'Processus en direct'], ['systemctl status nom', 'État d’un service']], dS([dR(40, 30, 120, 30, 3), dR(40, 70, 120, 30, 3), dR(40, 110, 120, 30, 3), dC(55, 45, 3), dC(55, 85, 3), dC(55, 125, 3), dL(75, 45, 140, 45), dL(75, 85, 140, 85), dL(75, 125, 140, 125)], [dT(100, 22, 'Baie (rack)'), dT(100, 160, 'Serveurs empilés')])),
+ E('machine virtuelle', ['machine virtuelle', 'vm', 'virtualbox', 'vmware', 'hyperviseur', 'hyper v'], 'Machine virtuelle et hyperviseur', 'Une machine virtuelle est un ordinateur simulé par logiciel ; l’hyperviseur (VirtualBox, VMware, Hyper-V) en fait tourner plusieurs sur une même machine.', 'On crée une VM en lui donnant de la RAM, un disque et une image ISO, puis on installe un système comme sur un vrai ordinateur.', ['Tester sans risque', 'Faire un labo réseau ou cyber', 'Faire tourner plusieurs systèmes'], [['VBoxManage list vms', 'Lister les VM (VirtualBox)'], ['VBoxManage startvm "nom" --type headless', 'Démarrer sans fenêtre'], ['VBoxManage controlvm "nom" poweroff', 'Éteindre brutalement'], ['VBoxManage snapshot "nom" take sauvegarde1', 'Créer un instantané']], dS([dR(20, 45, 160, 115, 6), dR(35, 62, 60, 48, 3), dR(105, 62, 60, 48, 3), dR(35, 120, 130, 28, 3)], [dT(65, 56, 'VM 1'), dT(135, 56, 'VM 2'), dT(100, 176, 'Hyperviseur sur la machine hôte')])),
+ E('fibre optique', ['fibre optique', 'fibre'], 'Fibre optique', 'Câble qui transporte des données sous forme de lumière dans un fil de verre ou de plastique, avec de très hauts débits sur de longues distances.', 'Il existe des fibres monomodes (longues distances) et multimodes (courtes). On les raccorde par connecteurs ou par soudure.', ['Liaisons longue distance', 'Débits très élevés', 'Insensible aux perturbations électriques'], [], dS([dC(100, 100, 60), dC(100, 100, 32), dC(100, 100, 10)], [dT(100, 28, 'Gaine'), dT(100, 176, 'Cœur (lumière)')])),
+ E('binaire', ['binaire', 'hexadecimal', 'conversion'], 'Binaire et hexadécimal', 'Systèmes de numération utilisés par les ordinateurs : le binaire (base 2) et l’hexadécimal (base 16), plus lisible.', 'Un octet = 8 bits (0 à 255). Un chiffre hexadécimal remplace 4 bits : 0xFF vaut 255.', ['Lire une adresse MAC ou IP', 'Convertir des valeurs', 'Comprendre les masques'], [['0b1010 = 10', 'Binaire vers décimal'], ['0xFF = 255', 'Hexadécimal vers décimal'], ['bin(10)', 'Décimal vers binaire (Python)'], ['hex(255)', 'Décimal vers hexadécimal (Python)'], ['int("1010", 2)', 'Binaire vers décimal (Python)'], ['printf "%x\\n" 255', 'Hexadécimal (Linux)']], dS([dP(Array.from({ length: 8 }, (_, i) => 'M' + (24 + i * 20) + ' 85h16v30h-16z').join(' '))], [dT(100, 70, '1 0 1 0 0 1 1 0'), dT(100, 140, '8 bits = 1 octet')])),
+ E('portes logiques', ['porte logique', 'portes logiques', 'logique', 'and or not'], 'Portes logiques', 'Circuits de base de l’électronique numérique qui combinent des bits : ET (AND), OU (OR), NON (NOT), OU exclusif (XOR)…', 'Chaque porte a une table de vérité. En les combinant, on construit des additionneurs, des mémoires et des processeurs.', ['Construire des circuits numériques', 'Comprendre un processeur', 'Simplifier des fonctions logiques'], [['ET (AND) : 1 et 1 = 1', 'Vrai si les deux entrées sont à 1'], ['OU (OR) : 0 ou 1 = 1', 'Vrai si au moins une entrée est à 1'], ['NON (NOT) : non 1 = 0', 'Inverse l’entrée'], ['OU exclusif (XOR) : 1 et 1 = 0', 'Vrai si les entrées sont différentes'], ['NAND', 'ET inversé']], dS([dP('M60 70 H100 Q140 70 140 100 Q140 130 100 130 H60 Z'), dL(30, 85, 60, 85), dL(30, 115, 60, 115), dL(140, 100, 175, 100)], [dT(100, 56, 'Porte ET (AND)'), dT(100, 160, 'Sortie = 1 si les deux entrées = 1')])),
+ E('bobine', ['bobine', 'inductance'], 'Bobine (inductance)', 'Composant formé d’un fil enroulé qui stocke de l’énergie sous forme de champ magnétique ; l’inductance se mesure en henrys (H).', 'On l’utilise dans les filtres, les alimentations à découpage et les circuits radio. Elle s’oppose aux variations du courant.', ['Filtrer un signal', 'Alimentations à découpage', 'Circuits radio'], [], dS([dP('M20 100 H50 Q58 70 66 100 Q74 70 82 100 Q90 70 98 100 Q106 70 114 100 Q122 70 130 100 H180')], [dT(100, 56, 'Spires de fil'), dT(100, 140, 'Inductance en henrys (H)')])),
+ E('moteur', ['moteur', 'servomoteur', 'servo', 'pas a pas'], 'Moteurs (continu, servo, pas à pas)', 'Composants qui transforment l’électricité en mouvement : le moteur continu tourne, le servomoteur se positionne à un angle, le pas à pas avance par pas précis.', 'Un moteur ne se branche pas directement sur une broche d’Arduino : on utilise un transistor ou un driver et une alimentation adaptée.', ['Robots et automatismes', 'Positionner un bras', 'Ventilateurs et pompes'], [['#include <Servo.h>', 'Bibliothèque servomoteur'], ['myservo.attach(9);', 'Brancher le servo sur la broche 9'], ['myservo.write(90);', 'Positionner à 90°'], ['analogWrite(5, 128);', 'Vitesse d’un moteur continu (0 à 255)']], dFlow('Arduino', 'Driver', 'Moteur')),
+ E('capteur', ['capteur', 'capteurs', 'dht22', 'hc sr04', 'ultrason', 'thermistance'], 'Capteurs (température, distance, lumière…)', 'Composants qui transforment une grandeur physique en signal électrique mesurable.', 'Un capteur analogique donne une tension à lire sur une entrée analogique ; un capteur numérique (DHT22, HC-SR04) communique par un protocole ou des impulsions.', ['Mesurer la température', 'Mesurer une distance', 'Détecter la lumière ou un mouvement'], [['analogRead(A0)', 'Lire un capteur analogique'], ['dht.readTemperature()', 'Température (DHT22)'], ['digitalWrite(trigPin, HIGH);', 'Déclencher une mesure (HC-SR04)'], ['pulseIn(echoPin, HIGH)', 'Durée de l’écho (HC-SR04)'], ['distance = duree * 0.034 / 2;', 'Convertir en centimètres']], dFlow('Grandeur', 'Capteur', 'Signal')),
+ E('i2c', ['i2c', 'bus i2c'], 'Bus I2C', 'Bus série à deux fils (SDA et SCL) qui relie un maître à plusieurs périphériques, chacun avec son adresse.', 'On y branche des écrans OLED, des capteurs ou des horloges. Le maître interroge chaque périphérique par son adresse.', ['Brancher écrans et capteurs', 'Économiser des broches', 'Relier plusieurs composants'], [['Wire.begin();', 'Démarrer I2C (Arduino)'], ['Wire.beginTransmission(0x3C);', 'Parler à l’adresse 0x3C'], ['Wire.write(valeur);', 'Envoyer un octet'], ['Wire.endTransmission();', 'Fin de l’envoi'], ['i2cdetect -y 1', 'Scanner le bus (Raspberry Pi)']], dCs('Maître', 'Esclave', 'SDA / SCL', 'Réponse')),
+ E('liaison série', ['uart', 'liaison serie', 'rs232', 'serie'], 'Liaison série (UART)', 'Communication entre deux appareils sur deux fils, TX et RX, à une vitesse commune (le débit en bauds).', 'On croise TX et RX, on règle le même débit des deux côtés (9600 ou 115200 bauds) et on relie les masses.', ['Dialoguer avec un microcontrôleur', 'Déboguer avec le moniteur série', 'Relier deux cartes'], [['Serial.begin(9600);', 'Démarrer la liaison série'], ['Serial.println("texte");', 'Envoyer une ligne'], ['Serial.read()', 'Lire un octet'], ['ls /dev/ttyUSB*', 'Repérer un port série (Linux)'], ['screen /dev/ttyUSB0 9600', 'Ouvrir un terminal série']], dCs('Carte A', 'Carte B', 'TX vers RX', 'RX vers TX')),
+ E('pwm', ['pwm', 'mli'], 'PWM (modulation de largeur d’impulsion)', 'Technique qui simule une tension variable en alternant très vite 0 et 1 ; le rapport cyclique donne la valeur moyenne.', 'Sur Arduino, analogWrite envoie un PWM de 0 (toujours éteint) à 255 (toujours allumé) sur les broches marquées ~.', ['Varier la luminosité d’une LED', 'Régler la vitesse d’un moteur', 'Piloter un servomoteur'], [['analogWrite(9, 128);', 'Rapport cyclique de 50 %'], ['analogWrite(9, 255);', '100 %, toujours allumé'], ['analogWrite(9, 0);', '0 %, éteint']], dS([dP('M20 130 V80 H50 V130 H100 V80 H130 V130 H180'), dL(20, 140, 180, 140)], [dT(100, 64, 'Signal PWM'), dT(100, 165, 'Rapport cyclique')])),
+ E('node-red', ['node red', 'nodered'], 'Node-RED', 'Outil de programmation visuelle qui relie des blocs pour traiter des données d’objets connectés, de MQTT ou de bases de données.', 'On ouvre son éditeur dans un navigateur (port 1880), on glisse des nœuds, on les relie par des fils, puis on déploie le flux.', ['Automatiser sans coder beaucoup', 'Relier MQTT et tableaux de bord', 'Traiter des données de capteurs'], [['node-red', 'Lancer Node-RED'], ['node-red-start', 'Démarrer le service (Raspberry Pi)'], ['node-red-stop', 'Arrêter le service'], ['node-red-log', 'Voir les journaux'], ['http://localhost:1880', 'Adresse de l’éditeur']], dFlow('Entrée', 'Traitement', 'Sortie')),
+ E('snmp', ['snmp', 'supervision'], 'SNMP (supervision réseau)', 'Protocole qui permet de superviser et mesurer des équipements réseau (routeurs, switchs, serveurs) à distance.', 'Un superviseur interroge les agents SNMP des équipements avec une communauté (sorte de mot de passe) et lit des variables identifiées par des OID. Préfère SNMPv3, plus sûr.', ['Surveiller des équipements', 'Mesurer la charge réseau', 'Alerter en cas de panne'], [['snmpwalk -v2c -c public ip', 'Parcourir les variables'], ['snmpget -v2c -c public ip 1.3.6.1.2.1.1.1.0', 'Lire la description du système'], ['show snmp', 'Voir la configuration (Cisco)']], dFlow('Superviseur', 'SNMP', 'Équipement')),
+ E('phishing', ['phishing', 'hameconnage'], 'Hameçonnage (phishing)', 'Attaque qui trompe la victime avec un faux message ou un faux site pour lui voler des identifiants ou des données.', 'Pour s’en protéger : vérifier l’expéditeur et l’adresse du lien avant de cliquer, ne jamais donner son mot de passe par mail, activer la double authentification.', ['Reconnaître un faux mail', 'Se protéger par la double authentification', 'Signaler au service informatique'], [], dFlow('Faux message', 'Clic', 'Données volées')),
+ E('sauvegarde', ['sauvegarde', 'backup', 'raid', 'rsync'], 'Sauvegarde et RAID', 'La sauvegarde garde des copies des données pour les restaurer après une panne ou une attaque ; le RAID répartit les données sur plusieurs disques.', 'Règle 3-2-1 : trois copies, sur deux supports, dont une hors site. Le RAID protège d’une panne de disque, mais ne remplace pas une sauvegarde.', ['Restaurer après une panne', 'Se protéger d’un rançongiciel', 'Tolérer la panne d’un disque'], [['rsync -av source/ destination/', 'Synchroniser des dossiers (Linux)'], ['tar -czf archive.tar.gz dossier/', 'Créer une archive compressée'], ['robocopy source destination /E', 'Copier des dossiers (Windows)'], ['cat /proc/mdstat', 'État du RAID logiciel (Linux)']], dFlow('Données', 'Copie', 'Sauvegarde')),
+ E('nat', ['nat', 'pat'], 'NAT (traduction d’adresses)', 'Mécanisme qui remplace les adresses IP privées d’un réseau par une adresse publique pour sortir sur internet.', 'Le routeur ou la box garde une table de correspondance pour renvoyer les réponses à la bonne machine. Le PAT utilise en plus les ports.', ['Partager une adresse publique', 'Masquer le réseau interne', 'Rediriger des ports'], [['ip nat inside', 'Interface côté réseau privé (Cisco)'], ['ip nat outside', 'Interface côté internet (Cisco)'], ['ip nat inside source list 1 interface g0/1 overload', 'PAT (Cisco)'], ['show ip nat translations', 'Voir les traductions (Cisco)']], dCs('Réseau privé', 'Internet', 'IP privée', 'IP publique')),
+ E('routage', ['routage', 'ospf', 'route statique'], 'Routage (statique, OSPF)', 'Le routage choisit le chemin des paquets entre réseaux ; il peut être statique (écrit à la main) ou dynamique (OSPF, RIP).', 'On déclare les routes sur chaque routeur, ou on active un protocole qui les échange automatiquement.', ['Relier plusieurs réseaux', 'Choisir le meilleur chemin', 'Mettre en place une route par défaut'], [['ip route 0.0.0.0 0.0.0.0 192.168.1.254', 'Route par défaut (Cisco)'], ['show ip route', 'Table de routage (Cisco)'], ['router ospf 1', 'Activer OSPF (Cisco)'], ['network 192.168.1.0 0.0.0.255 area 0', 'Annoncer un réseau en OSPF'], ['route print', 'Table de routage (Windows)'], ['ip route', 'Table de routage (Linux)']], dS([dC(40, 130, 14), dC(160, 130, 14), dC(100, 50, 14), dL(52, 122, 90, 60), dL(148, 122, 110, 60), dL(54, 130, 146, 130)], [dT(40, 160, 'Routeur A'), dT(160, 160, 'Routeur B'), dT(100, 28, 'Routeur C')])),
+ E('tcpdump', ['tcpdump'], 'tcpdump (capture en ligne de commande)', 'Outil Linux qui capture et affiche les paquets réseau directement dans le terminal.', 'Il demande les droits administrateur (sudo). On l’utilise avec des filtres pour cibler une machine ou un port.', ['Capturer du trafic', 'Dépanner un service', 'Enregistrer pour Wireshark'], [['sudo tcpdump -i eth0', 'Capturer sur une interface'], ['sudo tcpdump -n port 80', 'Filtrer le port 80'], ['sudo tcpdump host 192.168.1.10', 'Filtrer une machine'], ['sudo tcpdump -w capture.pcap', 'Enregistrer dans un fichier'], ['tcpdump -r capture.pcap', 'Relire une capture']], dTerm('Terminal', 'tcpdump')),
+ E('ipv6', ['ipv6'], 'IPv6', 'Version récente du protocole IP, avec des adresses de 128 bits écrites en hexadécimal, par exemple 2001:db8::1.', 'Une adresse commençant par fe80:: est locale au lien. Beaucoup de réseaux fonctionnent en double pile (IPv4 et IPv6).', ['Adresses très nombreuses', 'Configuration automatique', 'Cohabiter avec IPv4'], [['ping -6 ::1', 'Tester la boucle locale IPv6'], ['ip -6 a', 'Adresses IPv6 (Linux)'], ['ipconfig', 'Voir ses adresses IPv6 (Windows)'], ['ping6 adresse', 'Ping IPv6 (Linux)']], dTerm('Terminal', 'IPv6'))
+];
+
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9+#]+/g, ' ').trim();
+/* ---------- IA locale en secours (désactivée par défaut) ---------- */
+let aiOn = false;
+const setStatus = msg => { const s = statusEl.firstElementChild; if (s) s.textContent = msg; };
+const parseJson = txt => { const m = txt.match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : txt); };
+const AI_SCHEMA = { type: 'object', properties: { inScope: { type: 'boolean' }, exists: { type: 'boolean' }, title: { type: 'string' }, func: { type: 'string' }, usage: { type: 'string' }, possibilities: { type: 'array', items: { type: 'string' } }, commands: { type: 'array', items: { type: 'object', properties: { cmd: { type: 'string' }, desc: { type: 'string' } }, required: ['cmd', 'desc'] } } }, required: ['inScope', 'exists', 'title', 'func', 'usage', 'possibilities', 'commands'] };
+const aiPrompt = raw => `Tu es Toolpedia, une encyclopédie spécialisée dans la filière CIEL (Cybersécurité, Informatique et réseaux, Électronique). Réponds en français, de façon claire et concise.
+Sujet demandé : "${raw.replace(/"/g, "'")}"
+Réponds uniquement par un objet JSON avec ces champs : inScope (false si le sujet n'a aucun lien avec l'informatique, les réseaux, la cybersécurité ou l'électronique), exists (false si ce n'est pas un outil, logiciel, composant ou langage réel), title (nom avec une précision entre parenthèses), func (2 à 3 phrases sur sa fonction), usage (2 à 4 phrases sur comment l'utiliser), possibilities (4 à 6 possibilités courtes), commands (6 à 10 commandes exactes avec leur rôle, {cmd, desc}, si l'outil se pilote par des commandes ; sinon liste vide). Si inScope ou exists vaut false, laisse les autres champs vides.`;
+
+async function chromeAI(prompt) {
+  if (typeof LanguageModel === 'undefined') throw 0;
+  for (const lg of ['fr', 'en']) {
+    const opts = { expectedInputs: [{ type: 'text', languages: [lg] }], expectedOutputs: [{ type: 'text', languages: [lg] }] };
+    let av; try { av = await LanguageModel.availability(opts); } catch (e) { continue; }
+    if (av === 'unavailable') continue;
+    const session = await LanguageModel.create({ ...opts, monitor(m) { m.addEventListener('downloadprogress', e => setStatus('Téléchargement de l’IA de Chrome… ' + Math.round(e.loaded * 100) + ' %')); } });
+    setStatus('Analyse en cours…');
+    const out = await session.prompt(prompt, { responseConstraint: AI_SCHEMA });
+    try { session.destroy(); } catch (e) {}
+    return parseJson(out);
+  }
+  throw 0;
+}
+
+let webllmMod = null, engine = null, engineId = '';
+async function webllmAI(prompt) {
+  if (!navigator.gpu) throw 0;
+  if (!webllmMod) {
+    try { webllmMod = await import('https://esm.run/@mlc-ai/web-llm'); }
+    catch (e) { webllmMod = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm/+esm'); }
+  }
+  const ids = (webllmMod.prebuiltAppConfig.model_list || []).map(m => m.model_id).filter(i => !/embed|snowflake/i.test(i));
+  const id = ids.find(i => /Qwen2\.5-1\.5B-Instruct-q4f16_1/.test(i)) || ids.find(i => /Qwen2\.5-0\.5B-Instruct/.test(i)) || ids[0];
+  if (!engine || engineId !== id) {
+    setStatus('Chargement de l’IA locale…');
+    engine = await webllmMod.CreateMLCEngine(id, { initProgressCallback: r => setStatus('Chargement du modèle… ' + Math.round((r.progress || 0) * 100) + ' %') });
+    engineId = id;
+  }
+  setStatus('Analyse en cours…');
+  const req = { messages: [{ role: 'user', content: prompt }], temperature: .2, max_tokens: 1500 };
+  let r;
+  try { r = await engine.chat.completions.create({ ...req, response_format: { type: 'json_object' } }); }
+  catch (e) { r = await engine.chat.completions.create(req); }
+  return parseJson(r.choices?.[0]?.message?.content || '');
+}
+
+async function aiAnswer(raw) {
+  const prompt = aiPrompt(raw);
+  let data = null;
+  try { data = await chromeAI(prompt); } catch (e) { data = null; }
+  if (!data) { try { data = await webllmAI(prompt); } catch (e) { data = null; } }
+  if (!data) throw new Error('L’IA locale n’est pas disponible sur cet appareil (il faut Chrome récent avec l’IA intégrée, ou un navigateur compatible WebGPU). « ' + raw + ' » n’est pas dans la base.');
+  if (data.exists === false && data.inScope !== false) { data.title = raw; data.func = 'Je ne connais pas cet outil.'; data.usage = 'Essaie avec un autre nom.'; data.possibilities = []; data.commands = []; }
+  return data;
+}
+const notFound = raw => '« ' + raw + ' » n’est pas dans la base hors ligne de Toolpedia (' + DB.length + ' sujets). Essaie : ' + DB.slice(0, 6).map(e => e.name).join(', ') + '… Tu peux aussi activer « IA locale » pour tenter d’autres sujets.';
+$('aiToggle').addEventListener('click', () => {
+  aiOn = !aiOn;
+  $('aiToggle').classList.toggle('on', aiOn);
+  $('aiToggle').textContent = 'IA locale : ' + (aiOn ? 'activée' : 'désactivée');
+  $('aiHint').classList.toggle('hidden', !aiOn);
+  $('sEngine').textContent = aiOn ? 'Base + IA locale' : 'Base intégrée';
+});
+
+async function lookup(raw) {
+  setStatus('Analyse en cours…');
+  await new Promise(r => setTimeout(r, 1000));
+  const q = norm(raw); let best = null, bestScore = 0;
+  for (const e of DB) for (const k of e.k) {
+    const n = norm(k); let s = 0;
+    if (q === n) s = 3; else if (n.length >= 3 && q.includes(n)) s = 2; else if (q.length >= 3 && n.includes(q)) s = 1;
+    if (s > bestScore) { best = e; bestScore = s; }
+  }
+  if (!best) { if (aiOn) return aiAnswer(raw); throw new Error(notFound(raw)); }
+  return { inScope: true, exists: true, title: best.title, func: best.func, usage: best.usage, possibilities: best.poss, commands: best.cmds.map(([cmd, desc]) => ({ cmd, desc })), shape: best.shape, img: best.img, credit: best.credit, labels: best.labels };
+}
+const chipsEl = $('chips'); let showAll = false;
+const renderChips = () => {
+  const els = (showAll ? DB : DB.slice(0, 12)).map(e => { const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = e.name; return b; });
+  const more = document.createElement('button'); more.className = 'chip'; more.type = 'button'; more.dataset.more = '1';
+  more.textContent = showAll ? 'moins' : 'tout voir (' + DB.length + ')';
+  chipsEl.replaceChildren(...els, more);
+};
+renderChips();
+sample = true;
+
+
+function showError(msg) { errorEl.textContent = msg; errorEl.classList.remove('hidden'); }
+
+function fillText(data, tool) {
+  $('resTitle').textContent = data.title || tool;
+  $('resFunc').textContent = data.func || '-';
+  $('resUsage').textContent = data.usage || '-';
+  const list = $('resPoss'); list.replaceChildren();
+  const poss = Array.isArray(data.possibilities) ? data.possibilities.filter(s => typeof s === 'string').slice(0, 6) : [];
+  for (const s of poss) { const li = document.createElement('li'); li.textContent = s; list.appendChild(li); }
+  $('possBlock').classList.toggle('hidden', !poss.length);
+  const cmds = Array.isArray(data.commands) ? data.commands.filter(c => c && typeof c.cmd === 'string' && c.cmd.trim()).slice(0, 12) : [];
+  const cl = $('resCmds'); cl.replaceChildren();
+  for (const c of cmds) {
+    const desc = typeof c.desc === 'string' ? c.desc.slice(0, 120) : '';
+    const li = document.createElement('li'); li.title = 'Cliquer pour copier';
+    const code = document.createElement('code'); code.textContent = c.cmd.slice(0, 120);
+    const sp = document.createElement('span'); sp.textContent = desc;
+    li.append(code, sp);
+    li.addEventListener('click', () => {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(c.cmd).then(() => { sp.textContent = 'Copié ✓'; setTimeout(() => { sp.textContent = desc; }, 1200); }).catch(() => {});
+    });
+    cl.appendChild(li);
+  }
+  $('cmdBlock').classList.toggle('hidden', !cmds.length);
+  const img = $('resImg'), fig = $('imgBlock'), lb = data.labels || {};
+  if (data.img) { img.src = data.img; img.alt = data.title || ''; $('resCredit').textContent = data.credit || ''; fig.classList.remove('hidden'); }
+  else { fig.classList.add('hidden'); img.removeAttribute('src'); $('resCredit').textContent = ''; }
+  $('lbFunc').textContent = '01 / ' + (lb.func || 'Fonction');
+  $('lbUsage').textContent = '02 / ' + (lb.usage || 'Utilisation');
+  $('lbPoss').textContent = '03 / ' + (lb.poss || 'Possibilités');
+  result.classList.remove('hidden');
+}
+
+async function ask() {
+  const tool = input.value.trim();
+  if (!tool || !sample) return;
+  errorEl.classList.add('hidden'); result.classList.add('hidden');
+  art.classList.remove('live'); art.replaceChildren();
+  canvas.style.opacity = 1; dim = 1; speed = 1; onMorphDone = null;
+  pts.forEach(p => { p.tx = S / 2; p.ty = S / 2; });
+  stage.classList.remove('hidden'); statusEl.classList.remove('hidden');
+  mode = 'spin'; go.disabled = true;
+
+  try {
+    const data = await lookup(tool);
+    statusEl.classList.add('hidden');
+    if (data.inScope === false) {
+      stage.classList.add('hidden'); mode = 'idle';
+      showError("Demande hors sujet : Toolpedia ne traite que l’informatique, les réseaux, la cybersécurité et l’électronique (filière CIEL). Essaie par exemple « Wireshark » ou « routeur ».");
+      return;
+    }
+    const geo = data.exists === false ? [] : buildShape(data.shape);
+    if (geo.length && setTargets(geo)) {
+      morphStart = performance.now(); mode = 'morph';
+      onMorphDone = () => {
+        art.classList.add('live'); canvas.style.opacity = 0; fillText(data, tool);
+        setTimeout(() => { if (mode === 'settled') mode = 'idle'; }, 1000);
+      };
+    } else {
+      art.replaceChildren(); mode = 'dim'; fillText(data, tool);
+    }
+  } catch (e) {
+    mode = 'dim'; statusEl.classList.add('hidden');
+    showError(e && e.message ? e.message : "Une erreur est survenue, réessaie.");
+  } finally {
+    go.disabled = !sample;
+  }
+}
+
+go.addEventListener('click', ask);
+input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+$('chips').addEventListener('click', e => {
+  if (e.target.classList.contains('chip')) { if (e.target.dataset.more) { showAll = !showAll; renderChips(); return; } input.value = e.target.textContent; ask(); }
+});
+</script>
+<script>
+(function () {
+  /* ---------- Voix ---------- */
+  const mic = $('mic'), speakBtn = $('speak'), core = document.querySelector('.core'), hint = $('hint');
+  let voiceMode = false, dict = null, dictReady = false, listening = false, finalText = '', speaking = false, frVoice = null, current = null;
+  const synth = window.speechSynthesis;
+  function pickVoice() {
+    if (!synth) return;
+    const v = synth.getVoices().filter(x => /^fr/i.test(x.lang));
+    frVoice = v.find(x => /google|thomas|amélie|audrey|natural/i.test(x.name)) || v[0] || null;
+  }
+  if (synth) { pickVoice(); if (synth.addEventListener) synth.addEventListener('voiceschanged', pickVoice); } else { speakBtn.classList.add('hidden'); }
+  function stopSpeaking() {
+    current = null; if (synth) synth.cancel();
+    speaking = false; core.classList.remove('talking'); speakBtn.textContent = '🔊 Lire';
+  }
+  function speak(text) {
+    if (!synth || !text) return;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    current = u; u.lang = 'fr-FR'; if (frVoice) u.voice = frVoice; u.rate = 1; u.pitch = .95;
+    u.onstart = () => { if (current !== u) return; speaking = true; core.classList.add('talking'); speakBtn.textContent = '⏹ Arrêter'; };
+    u.onend = u.onerror = () => { if (current === u) stopSpeaking(); };
+    synth.speak(u);
+  }
+  const answerText = () => [$('resTitle').textContent, $('resFunc').textContent, $('resUsage').textContent,
+    $('resPoss').children.length ? 'Possibilités : ' + [...$('resPoss').children].map(li => li.textContent).join(', ') : '',
+    $('resCmds').children.length ? 'Commandes principales : ' + [...$('resCmds').children].map(li => li.firstChild.textContent).join(', ') : ''].filter(Boolean).join('. ');
+  speakBtn.addEventListener('click', () => speaking ? stopSpeaking() : speak(answerText()));
+
+  function setMode(v) {
+    voiceMode = v;
+    $('modeText').classList.toggle('on', !v); $('modeVoice').classList.toggle('on', v);
+    document.body.classList.toggle('voice', v); hint.classList.toggle('hidden', !v);
+    if (!v) stopSpeaking();
+    if (v && dictReady && !dict) showError("La dictée vocale n’est pas disponible dans ce navigateur (essaie Chrome, Edge ou Safari) : tape ta question, la réponse sera quand même lue à voix haute.");
+  }
+  $('modeText').addEventListener('click', () => setMode(false));
+  $('modeVoice').addEventListener('click', () => setMode(true));
+  new MutationObserver(() => { if (voiceMode && !result.classList.contains('hidden')) speak(answerText()); }).observe(result, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { if (voiceMode && !errorEl.classList.contains('hidden')) speak(errorEl.textContent); }).observe(errorEl, { attributes: true, attributeFilter: ['class'] });
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  dictReady = true;
+  if (SR) {
+    dict = true; mic.classList.remove('hidden');
+    rec = new SR(); rec.lang = 'fr-FR'; rec.interimResults = true; rec.continuous = false;
+    rec.onresult = ev => {
+      let fin = '', part = '';
+      for (let i = 0; i < ev.results.length; i++) { const r = ev.results[i]; if (r.isFinal) fin += r[0].transcript; else part += r[0].transcript; }
+      finalText = fin.trim(); input.value = (fin + ' ' + part).trim();
+    };
+    rec.onstart = () => { listening = true; mic.classList.add('on'); };
+    rec.onend = () => {
+      listening = false; mic.classList.remove('on');
+      const txt = (finalText || input.value).trim(); finalText = '';
+      if (txt) { input.value = txt; if (voiceMode) { stopSpeaking(); $('sCount').textContent = +$('sCount').textContent + 1; ask(); } }
+    };
+    rec.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') showError("Micro indisponible ou autorisation refusée : tu peux taper ta question."); };
+  }
+  mic.addEventListener('click', () => {
+    if (!rec) return;
+    if (listening) { rec.stop(); return; }
+    stopSpeaking(); finalText = ''; input.value = '';
+    try { rec.start(); } catch (e) {}
+  });
+
+  const pad = n => String(n).padStart(2, '0');
+  const t0 = Date.now(); let count = 0;
+  const labels = { idle: 'En veille', spin: 'Analyse', morph: 'Génération du schéma', settled: 'Schéma prêt', dim: 'Aucun résultat' };
+  mode = 'spin';
+  setInterval(() => {
+    const d = new Date(), up = Math.floor((Date.now() - t0) / 1000);
+    document.getElementById('clock').textContent = pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+    document.getElementById('sUp').textContent = pad(Math.floor(up / 60)) + ':' + pad(up % 60);
+    document.getElementById('sState').textContent = labels[mode] || 'En veille';
+  }, 500);
+  const bump = () => { stopSpeaking(); if (document.getElementById('query').value.trim()) document.getElementById('sCount').textContent = ++count; };
+  document.getElementById('go').addEventListener('click', bump);
+  document.getElementById('query').addEventListener('keydown', e => { if (e.key === 'Enter') bump(); });
+  document.getElementById('chips').addEventListener('click', e => { if (e.target.classList.contains('chip')) document.getElementById('sCount').textContent = ++count; });
+})();
+</script>
+
+
+</body></html>
